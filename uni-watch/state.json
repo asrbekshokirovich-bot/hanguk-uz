@@ -1,5 +1,5 @@
 {
- "last_run": "2026-11-29T22:13:36+00:00",
+ "last_run": "2026-11-30T13:34:24+00:00",
  "seen": {
   "http://enter.konkuk.ac.kr/submenu.do?menuurl=k8b%2fCUaWlntKYwhT%2fh%2bKUA%3d%3d&": [],
   "https://adm-u.postech.ac.kr/": [
@@ -185,6 +185,7 @@
   "https://admission.snue.ac.kr/": [],
   "https://admission.sookmyung.ac.kr/": [],
   "https://admission.ssu.ac.kr/": [
+   "88145129c7de6b2e",
    "975d22d1e674dd3a",
    "f548adbbd06adf7b",
    "c59788a9c5ea960d",
@@ -547,6 +548,8 @@
    "4adf98d5b53d3810"
   ],
   "https://ibhak.kau.ac.kr/": [
+   "34a01b331750c5c1",
+   "6f6461c627b69a68",
    "a8d110f40d2b4bf5",
    "f742817146370ede",
    "3b4cd3ad3575f0e9",
@@ -565,6 +568,7 @@
    "410f27c0f5ca2c6e"
   ],
   "https://ibsi.cu.ac.kr/intro.html": [
+   "6d7f2c9d38fcc743",
    "4e29fcc3be7ced7c",
    "0b912d3f856cf8e4",
    "47b74902b24433a8",
@@ -622,6 +626,11 @@
    "22bd4475f35f2867"
   ],
   "https://igse.ac.kr": [
+   "491bd084cdd1f04d",
+   "db193a528b98a640",
+   "5e0c350ccf3432e6",
+   "0dfd07167339579b",
+   "6db404c5c28bf5b8",
    "9448d20ba2cc14db",
    "adfc084f3b9d3ae5",
    "f9407e3b6ed201c7",
@@ -861,6 +870,7 @@
    "0ffc594d340a3375"
   ],
   "https://ipsi.dgau.ac.kr/": [
+   "37c8bbf5365ab57f",
    "ad73caa06f66385c",
    "e6a1a106f5c8a334",
    "f0803ed9abe3a36d",
@@ -1018,7 +1028,11 @@
   "https://ipsi.kornu.ac.kr/ipsi/index.do": [
    "f882003b47efaca4"
   ],
-  "https://ipsi.kwu.ac.kr/": [],
+  "https://ipsi.kwu.ac.kr/": [
+   "97d15bc6f7d65f13",
+   "39de7167ba2ae208",
+   "10c634e0ca61b84e"
+  ],
   "https://ipsi.kyungnam.ac.kr/": [
    "e205ff719dacb434",
    "9fbffc5077e79072",
@@ -1051,6 +1065,7 @@
    "e11a666391a09c69"
   ],
   "https://ipsi.scau.ac.kr/Default.aspx": [
+   "fcd86b87a20cb34a",
    "cfd00862c58ed329",
    "e83d58c058156f4f",
    "e1bb3754284c4aaa",
