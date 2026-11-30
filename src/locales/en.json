@@ -1551,6 +1551,35 @@
       "due": "Discount: {{discount}} → due: {{due}}",
       "tooBig": "The discount must be less than the price",
       "editHint": "Typing a discount lowers the total by that amount"
+    },
+    "currency": {
+      "bill": "Bill currency",
+      "received": "What currency did the money come in?",
+      "rate": "Rate right now: how many so'm for 1 USD?",
+      "rateWhy": "The bill is in {{account}}. The money came in {{received}}, so today's rate is needed.",
+      "credited": "{{received}} → {{credited}} goes on the bill",
+      "rateRequired": "Enter the rate: so'm for 1 USD",
+      "anyCurrencyHint": "Money can come in so'm or dollars — pick the currency and rate when adding the transfer.",
+      "planPriceOther": "The {{plan}} price is {{price}}. For a bill in {{bill}}, type the price in {{bill}} or enter the rate to convert it.",
+      "convertPrice": "Convert",
+      "paidNow": "Paid now",
+      "paidNowPlaceholder": "Enter if paid now",
+      "receivedAs": "({{amount}} received, rate {{rate}})"
+    },
+    "planChange": {
+      "title": "Change tariff",
+      "oneTime": "One payment",
+      "twoPayments": "2 payments",
+      "now": "Current bills",
+      "noneNow": "No bills",
+      "paidOf": "{{paid}} / {{total}} paid",
+      "rateWhy": "Money already paid is in the other currency. It moves to the new tariff at this rate.",
+      "after": "After the change",
+      "free": "This tariff has no payment. Only the tariff changes; payments stay where they are.",
+      "needRate": "enter rate",
+      "oldDebtsGone": "The unpaid part of the old tariff is no longer owed. Transfers and receipts are kept.",
+      "confirm": "Change tariff",
+      "done": "Tariff changed to {{plan}}; money already paid moved to it"
     }
   },
   "tasks": {

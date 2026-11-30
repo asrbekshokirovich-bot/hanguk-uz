@@ -86,9 +86,12 @@ import { VisaDepartureCard } from './VisaDepartureCard';
 import { AddPaymentDialog } from './AddPaymentDialog';
 import { EditPaymentDialog } from './EditPaymentDialog';
 import { AddInstallmentDialog } from './payments/AddInstallmentDialog';
+import { ChangePlanDialog } from './payments/ChangePlanDialog';
+import { CONTRACT_PAYMENT_TYPES } from '@/lib/planChange';
 import { PaymentTransfers } from './payments/PaymentTransfers';
 import { PaymentBalanceLines } from './payments/PaymentBalanceLines';
-import { summarizeBalance } from '@/lib/paymentBalance';
+import { summarizeBalance, totalsByCurrency, type CurrencyTotals } from '@/lib/paymentBalance';
+import { formatMoney } from '@/lib/paymentCurrency';
 import { SuggestUniversityDialog } from './SuggestUniversityDialog';
 import { useUniversities } from '@/hooks/useUniversities';
 import { useUserRole } from '@/hooks/useUserRole';
@@ -165,6 +168,9 @@ interface PaymentRecord {
     paid_on?: string | null;
     receipt_url?: string | null;
     receipt_urls?: string[] | null;
+    currency?: string | null;
+    original_amount?: number | null;
+    exchange_rate?: number | null;
   }[];
 }
 
@@ -230,6 +236,8 @@ export function StudentDetail({
   const [processingApplication, setProcessingApplication] = useState<string | null>(null);
 
   const [savingPaymentPlan, setSavingPaymentPlan] = useState(false);
+  // Tariff being switched to while money is already on the old tariff's bills.
+  const [planChangeTarget, setPlanChangeTarget] = useState<{ plan: string; mode?: string | null } | null>(null);
   const [savingPaymentMode, setSavingPaymentMode] = useState(false);
 
   const normalizedPaymentPlan = student.payment_plan?.toLowerCase() || undefined;
@@ -239,8 +247,18 @@ export function StudentDetail({
 
   const currentPaymentMode = student.payment_mode || 'one_time';
 
+  // Bills of the current tariff. When there are any, a tariff change goes
+  // through ChangePlanDialog so they are rebuilt and the paid money moves.
+  const hasContractBills = payments.some(
+    (p) => p.status !== 'refunded' && CONTRACT_PAYMENT_TYPES.includes(p.payment_type),
+  );
+
   const handlePaymentPlanChange = async (value: string) => {
     if (savingPaymentPlan) return;
+    if (value !== currentPaymentPlan && hasContractBills) {
+      setPlanChangeTarget({ plan: value });
+      return;
+    }
     setSavingPaymentPlan(true);
     try {
       // NO RISK is paid in one go only: switching to it ends a 2-payment mode.
@@ -886,18 +904,12 @@ export function StudentDetail({
     })[value] ?? value;
 
   // Calculate payment totals
-  const totalStudentPaid = payments.reduce((sum, p) => sum + Number(p.paid_amount), 0);
-  const totalGatewayFees = payments.reduce((sum, p) => {
-    const txFees = p.transactions?.reduce((s, tx) => s + Number(tx.gateway_fee || 0), 0) || 0;
-    return sum + txFees;
-  }, 0);
-  const totalNetIncome = totalStudentPaid - totalGatewayFees;
-  const totalPending = payments
-    .filter(p => p.status === 'pending' || p.status === 'partial')
-    .reduce((sum, p) => sum + (Number(p.amount) - Number(p.paid_amount)), 0);
-  const totalRefunded = payments
-    .filter(p => p.status === 'refunded')
-    .reduce((sum, p) => sum + Number(p.paid_amount), 0);
+  // Payment totals, one figure per currency — never so'm and dollars added together.
+  const currencyTotals = totalsByCurrency(payments);
+  const sumText = (pick: (r: CurrencyTotals) => number, sign = '') => {
+    const parts = currencyTotals.filter((r) => pick(r) !== 0).map((r) => sign + formatMoney(pick(r), r.currency));
+    return parts.length ? parts.join(' · ') : formatMoney(0, currencyTotals[0]?.currency ?? 'UZS');
+  };
 
 
   const handleEditSuccess = () => {
@@ -1492,17 +1504,17 @@ export function StudentDetail({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
                             <p className="text-sm text-muted-foreground">Student Paid:</p>
-                            <p className="font-semibold">{Number(payment.paid_amount).toLocaleString()} {payment.currency}</p>
+                            <p className="font-semibold">{formatMoney(Number(payment.paid_amount), payment.currency)}</p>
                           </div>
                           <div>
                             <p className="text-sm text-muted-foreground">Gateway Fee:</p>
-                            <p className="font-semibold text-destructive">-{txFees.toLocaleString()} {payment.currency}</p>
+                            <p className="font-semibold text-destructive">-{formatMoney(txFees, payment.currency)}</p>
                           </div>
                         </div>
 
                         <div className="bg-success/20 rounded-lg p-3">
                           <p className="text-sm text-muted-foreground">Net Income (You Received):</p>
-                          <p className="text-xl font-bold text-success">{netIncome.toLocaleString()} {payment.currency}</p>
+                          <p className="text-xl font-bold text-success">{formatMoney(netIncome, payment.currency)}</p>
                         </div>
 
                         <div className="text-sm space-y-1">
@@ -1542,13 +1554,13 @@ export function StudentDetail({
                     <Card>
                       <CardContent className="py-4">
                         <p className="text-sm text-muted-foreground">Total Student Paid</p>
-                        <p className="text-xl font-bold">{totalStudentPaid.toLocaleString()} UZS</p>
+                        <p className="text-xl font-bold">{sumText((r) => r.paid)}</p>
                       </CardContent>
                     </Card>
                     <Card>
                       <CardContent className="py-4">
                         <p className="text-sm text-muted-foreground">Total Gateway Fees</p>
-                        <p className="text-xl font-bold text-destructive">-{totalGatewayFees.toLocaleString()} UZS</p>
+                        <p className="text-xl font-bold text-destructive">{sumText((r) => r.fees, '-')}</p>
                       </CardContent>
                     </Card>
                   </div>
@@ -1556,7 +1568,7 @@ export function StudentDetail({
                   <Card className="bg-success/20">
                     <CardContent className="py-4">
                       <p className="text-sm text-muted-foreground">Total Net Income (Actual Received)</p>
-                      <p className="text-2xl font-bold text-success">{totalNetIncome.toLocaleString()} UZS</p>
+                      <p className="text-2xl font-bold text-success">{sumText((r) => r.net)}</p>
                     </CardContent>
                   </Card>
 
@@ -1564,13 +1576,13 @@ export function StudentDetail({
                     <Card className="bg-muted/50">
                       <CardContent className="py-4">
                         <p className="text-sm text-muted-foreground">Pending</p>
-                        <p className="text-xl font-bold text-warning">{totalPending.toLocaleString()} UZS</p>
+                        <p className="text-xl font-bold text-warning">{sumText((r) => r.pending)}</p>
                       </CardContent>
                     </Card>
                     <Card className="bg-muted/50">
                       <CardContent className="py-4">
                         <p className="text-sm text-muted-foreground">Refunded</p>
-                        <p className="text-xl font-bold text-primary">{totalRefunded.toLocaleString()} UZS</p>
+                        <p className="text-xl font-bold text-primary">{sumText((r) => r.refunded)}</p>
                       </CardContent>
                     </Card>
                   </div>
@@ -2118,6 +2130,7 @@ export function StudentDetail({
         onOpenChange={setEditDialogOpen}
         student={student}
         onSuccess={handleEditSuccess}
+        onPlanChangeRequested={(plan, mode) => setPlanChangeTarget({ plan, mode })}
       />
 
       <DeleteStudentDialog
@@ -2150,6 +2163,23 @@ export function StudentDetail({
           currency: p.currency,
         }))}
         onSuccess={fetchPayments}
+      />
+
+      <ChangePlanDialog
+        open={!!planChangeTarget}
+        onOpenChange={(o) => !o && setPlanChangeTarget(null)}
+        studentId={student.user_id}
+        currentPlan={student.payment_plan}
+        currentMode={student.payment_mode}
+        targetPlan={planChangeTarget?.plan ?? null}
+        targetMode={planChangeTarget?.mode}
+        contractDate={student.contract_date}
+        payments={payments}
+        intakeId={activeIntakeId}
+        onDone={() => {
+          fetchPayments();
+          onRefresh();
+        }}
       />
 
       <AddInstallmentDialog
