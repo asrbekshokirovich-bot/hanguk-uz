@@ -7936,9 +7936,13 @@ export type Database = {
           amount: number
           created_at: string
           created_by: string | null
+          currency: string | null
+          exchange_rate: number | null
           gateway_fee: number | null
           id: string
           notes: string | null
+          original_amount: number | null
+          original_gateway_fee: number | null
           paid_on: string
           payment_id: string
           payment_method: string | null
@@ -7950,9 +7954,13 @@ export type Database = {
           amount: number
           created_at?: string
           created_by?: string | null
+          currency?: string | null
+          exchange_rate?: number | null
           gateway_fee?: number | null
           id?: string
           notes?: string | null
+          original_amount?: number | null
+          original_gateway_fee?: number | null
           paid_on?: string
           payment_id: string
           payment_method?: string | null
@@ -7964,9 +7972,13 @@ export type Database = {
           amount?: number
           created_at?: string
           created_by?: string | null
+          currency?: string | null
+          exchange_rate?: number | null
           gateway_fee?: number | null
           id?: string
           notes?: string | null
+          original_amount?: number | null
+          original_gateway_fee?: number | null
           paid_on?: string
           payment_id?: string
           payment_method?: string | null
@@ -16189,6 +16201,25 @@ export type Database = {
       current_chat_intake_id: { Args: never; Returns: string }
       current_default_intake_id: { Args: never; Returns: string }
       current_investor_id: { Args: never; Returns: string }
+      change_student_plan: {
+        Args: {
+          p_accounts: Json
+          p_exchange_rate?: number
+          p_intake_id?: string
+          p_mode: string
+          p_plan: string
+          p_student_id: string
+        }
+        Returns: {
+          amount: number
+          currency: string
+          is_completed: boolean
+          paid_amount: number
+          payment_id: string
+          payment_type: string
+          was_completed: boolean
+        }[]
+      }
       delete_payment_installment: {
         Args: { p_transaction_id: string }
         Returns: {
@@ -17263,6 +17294,8 @@ export type Database = {
       record_payment_installment: {
         Args: {
           p_amount: number
+          p_currency?: string
+          p_exchange_rate?: number
           p_gateway_fee?: number
           p_method?: string
           p_notes?: string
@@ -17271,6 +17304,7 @@ export type Database = {
           p_receipt_urls?: string[]
         }
         Returns: {
+          credited_amount: number
           is_completed: boolean
           new_paid_amount: number
           payment_amount: number

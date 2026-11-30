@@ -1620,6 +1620,35 @@
       "due": "Chegirma: {{discount}} → to'lanadi: {{due}}",
       "tooBig": "Chegirma narxdan kichik bo'lishi kerak",
       "editHint": "Chegirmani yozsangiz, jami summa narxdan shuncha kamayadi"
+    },
+    "currency": {
+      "bill": "Qarz valyutasi",
+      "received": "Pul qaysi valyutada keldi?",
+      "rate": "Hozirgi kurs: 1 USD necha so'm?",
+      "rateWhy": "Hisob {{account}}da. Pul {{received}}da keldi, shuning uchun shu paytdagi kurs kerak.",
+      "credited": "{{received}} → hisobga {{credited}} yoziladi",
+      "rateRequired": "Kursni kiriting: 1 USD necha so'm",
+      "anyCurrencyHint": "Pul so'mda ham, dollarda ham kelishi mumkin — bo'lak qo'shayotganda valyuta va kursni tanlaysiz.",
+      "planPriceOther": "{{plan}} tarifi narxi {{price}}. Qarz {{bill}}da bo'lsa, narxni {{bill}}da yozing yoki kursni kiriting — o'zi hisoblaydi.",
+      "convertPrice": "Hisoblash",
+      "paidNow": "Hozir to'langan summa",
+      "paidNowPlaceholder": "To'lagan bo'lsa yozing",
+      "receivedAs": "({{amount}} keldi, kurs {{rate}})"
+    },
+    "planChange": {
+      "title": "Tarifni o'zgartirish",
+      "oneTime": "Bir martada",
+      "twoPayments": "2 bo'lib",
+      "now": "Hozirgi to'lovlar",
+      "noneNow": "To'lov hisobi yo'q",
+      "paidOf": "{{paid}} / {{total}} to'langan",
+      "rateWhy": "To'langan pul boshqa valyutada. Yangi tarif hisobiga shu kurs bilan o'tkaziladi.",
+      "after": "Yangi tarif bo'yicha",
+      "free": "Bu tarifda to'lov yo'q. Faqat tarif o'zgaradi, to'lovlar o'z joyida qoladi.",
+      "needRate": "kurs kiriting",
+      "oldDebtsGone": "Eski tarifning to'lanmagan qismi endi qarz bo'lib turmaydi. Bo'laklar va cheklar saqlanadi.",
+      "confirm": "Tarifni o'zgartirish",
+      "done": "Tarif {{plan}} ga o'zgardi, to'langan pul yangi tarifga o'tkazildi"
     }
   },
   "tasks": {

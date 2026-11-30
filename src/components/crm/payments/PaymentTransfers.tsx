@@ -16,10 +16,10 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { MultiReceiptUpload } from '@/components/payments/MultiReceiptUpload';
-import { formatAmount } from '@/hooks/useStudentPlan';
 import { getPaymentMethodLabel } from '@/lib/paymentUtils';
 import { addReceiptsToTransfer, deleteInstallment } from '@/lib/recordInstallment';
 import { receiptsOf } from '@/lib/paymentBalance';
+import { formatMoney, receivedDifferently } from '@/lib/paymentCurrency';
 import { SignedReceiptLink } from '@/components/payments/SignedReceipt';
 
 export interface TransferRow {
@@ -30,6 +30,10 @@ export interface TransferRow {
   paid_on?: string | null;
   receipt_url?: string | null;
   receipt_urls?: string[] | null;
+  /** What was really received when it was the other currency. */
+  currency?: string | null;
+  original_amount?: number | null;
+  exchange_rate?: number | null;
 }
 
 /**
@@ -70,7 +74,7 @@ export function PaymentTransfers({
       const res = await deleteInstallment(deleteFor.id);
       toast({
         title: t('common.success'),
-        description: t('payments.installment.deleted', { amount: formatAmount(res.removedAmount, currency) }),
+        description: t('payments.installment.deleted', { amount: formatMoney(res.removedAmount, currency) }),
       });
       setDeleteFor(null);
       onChanged();
@@ -128,7 +132,20 @@ export function PaymentTransfers({
             return (
               <li key={tx.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-2 text-sm">
                 <span className="tabular-nums text-muted-foreground">{format(new Date(date), 'dd.MM.yyyy')}</span>
-                <span className="font-semibold tabular-nums">{formatAmount(Number(tx.amount), currency)}</span>
+                <span className="font-semibold tabular-nums">{formatMoney(Number(tx.amount), currency)}</span>
+                {(() => {
+                  const received = receivedDifferently(tx, currency);
+                  if (!received) return null;
+                  return (
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {t('payments.currency.receivedAs', {
+                        defaultValue: '({{amount}} keldi, kurs {{rate}})',
+                        amount: formatMoney(received.amount, received.currency),
+                        rate: received.rate ? received.rate.toLocaleString('en-US').replace(/,/g, ' ') : '—',
+                      })}
+                    </span>
+                  );
+                })()}
                 {tx.payment_method && (
                   <span className="text-muted-foreground">{getPaymentMethodLabel(tx.payment_method)}</span>
                 )}
@@ -190,7 +207,7 @@ export function PaymentTransfers({
             <AlertDialogDescription>
               {deleteFor &&
                 t('payments.installment.deleteBody', {
-                  amount: formatAmount(Number(deleteFor.amount), currency),
+                  amount: formatMoney(Number(deleteFor.amount), currency),
                   date: format(new Date(deleteFor.paid_on ?? deleteFor.created_at), 'dd.MM.yyyy'),
                 })}
             </AlertDialogDescription>

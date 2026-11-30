@@ -22,17 +22,23 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useActiveIntake } from '@/contexts/IntakeContext';
-import { CreditCard, Calendar, DollarSign, Info, AlertCircle } from 'lucide-react';
-import { getPlanByValue, formatPlanAmount, calculateDueDate, formatAmount } from '@/hooks/useStudentPlan';
-import { allocateOperationalFund } from '@/hooks/useOperationalFund';
-import { distributeIncomeFromPayment } from '@/hooks/useIncomeDistribution';
-import { allocateBudgetsForPayment } from '@/hooks/useStudentBudgets';
-import { createBonusForPayment } from '@/hooks/useStaffBonuses';
+import { CreditCard, Info } from 'lucide-react';
+import { getPlanByValue, calculateDueDate } from '@/hooks/useStudentPlan';
 import { calculateGatewayFee, getGatewayFeeRate, PAYMENT_METHODS_WITH_FEES } from '@/lib/paymentUtils';
 import { MultiReceiptUpload } from '@/components/payments/MultiReceiptUpload';
 import { DateField } from '@/components/ui/date-field';
 import { AddInstallmentDialog, type InstallmentTarget } from '@/components/crm/payments/AddInstallmentDialog';
 import { applyDiscount, discountError } from '@/lib/paymentDiscount';
+import { recordInstallment } from '@/lib/recordInstallment';
+import {
+  convertAmount,
+  currencySymbol,
+  formatMoney,
+  needsRate,
+  normalizeCurrency,
+  validRate,
+} from '@/lib/paymentCurrency';
+import { ReceivedCurrencyFields } from '@/components/crm/payments/ReceivedCurrencyFields';
 
 interface AddPaymentDialogProps {
   open: boolean;
@@ -61,9 +67,20 @@ const PAYMENT_TYPES = [
 ];
 
 const CURRENCIES = [
-  { value: 'UZS', label: 'UZS' },
-  { value: 'USD', label: 'USD' },
+  { value: 'UZS', label: "UZS (so'm)" },
+  { value: 'USD', label: 'USD ($)' },
 ];
+
+const todayIso = () => new Date().toISOString().split('T')[0];
+
+/** "so'm" / "$" in front of a money input instead of a $ icon on every field. */
+function MoneyAdornment({ currency }: { currency: string }) {
+  return (
+    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-muted-foreground">
+      {currencySymbol(currency)}
+    </span>
+  );
+}
 
 export function AddPaymentDialog({ 
   open, 
@@ -170,7 +187,17 @@ export function AddPaymentDialog({
     dueDate: '',
     notes: '',
     receiptUrls: [] as string[],
+    // What the money paid now came in, the rate of this moment when it is not
+    // the bill's currency, and the date on the receipt.
+    paidCurrency: planInfo?.currency || 'UZS',
+    rate: '',
+    paidOn: todayIso(),
+    // Rate used only to restate the tariff price in the other currency.
+    priceRate: '',
   });
+  // Whether the operator typed the received currency themselves; otherwise it
+  // follows the bill's currency.
+  const [paidCurrencyTouched, setPaidCurrencyTouched] = useState(false);
 
   // Auto-calculate gateway fee when paid amount or payment method changes
   useEffect(() => {
@@ -213,9 +240,27 @@ export function AddPaymentDialog({
       ...prev,
       amount: amount > 0 ? amount.toString() : prev.amount,
       currency: planInfo?.currency || prev.currency,
+      paidCurrency: paidCurrencyTouched ? prev.paidCurrency : planInfo?.currency || prev.currency,
       dueDate,
     }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planInfo, studentPaymentMode, open, formData.paymentType, contractDate, isInstallment]);
+
+  // The bill's currency changed: unless the operator picked otherwise, the
+  // money is expected in the same currency.
+  const handleCurrencyChange = (value: string) => {
+    setFormData((prev) => {
+      const next = { ...prev, currency: value, paidCurrency: paidCurrencyTouched ? prev.paidCurrency : value };
+      // The tariff price is in the plan's currency. Typed into a so'm bill it
+      // read "5 000 so'm" (= 0.0M UZS). Clear it so the price is entered in
+      // the bill's currency, or restated with the rate below.
+      if (planInfo && Number(prev.amount) > 0 && needsRate(planInfo.currency, value)) {
+        const planPrices = [planInfo.priceOneTime, planInfo.firstPayment, planInfo.secondPayment];
+        if (planPrices.includes(Number(prev.amount))) next.amount = '';
+      }
+      return next;
+    });
+  };
 
   // Re-apply the correct default payment type when the dialog opens or once the
   // existing payments finish loading. The initial useState value is computed on mount,
@@ -252,6 +297,17 @@ export function AddPaymentDialog({
       return;
     }
 
+    const paidNow = Number(formData.paidAmount) || 0;
+    const mixed = paidNow > 0 && needsRate(formData.paidCurrency, formData.currency);
+    if (mixed && !validRate(formData.rate)) {
+      toast({
+        title: t('common.error'),
+        description: t('payments.currency.rateRequired', { defaultValue: "Kursni kiriting: 1 USD necha so'm" }),
+        variant: 'destructive',
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -260,15 +316,14 @@ export function AddPaymentDialog({
       // kept: list_amount feeds the P&L discount line, amount is what is due.
       const priced = applyDiscount(Number(formData.amount), Number(formData.discount), discountPercent);
       const amount = priced.amount;
-      const paidAmount = Number(formData.paidAmount) || 0;
-      const gatewayFee = Number(formData.gatewayFee) || 0;
 
-      // Create the payment record.
+      // 1. Open the bill with nothing paid yet. The money goes on in step 2 as
+      //    a transfer (bo'lak), the same way every later transfer does — so a
+      //    payment in the other currency is converted at the rate given now,
+      //    and the bill's paid amount always equals its transfers.
       // NOTE: a DB trigger (payments_idempotent_initial_deposit) silently swallows
-      // duplicate `initial_deposit` inserts (it updates the existing row and RETURNs NULL),
-      // so the INSERT can legitimately return 0 rows. Use maybeSingle() to avoid the
-      // PGRST116 "Cannot coerce the result to a single JSON object" error, then fall back
-      // to fetching the existing payment row so we can still attach the receipt/transaction.
+      // a duplicate `initial_deposit` insert (it updates the existing row and
+      // RETURNs NULL), so the INSERT can legitimately return 0 rows.
       const { data: insertedPayment, error: paymentError } = await supabase
         .from('payments')
         .insert({
@@ -276,11 +331,10 @@ export function AddPaymentDialog({
           payment_type: formData.paymentType,
           amount,
           list_amount: priced.listAmount,
-          paid_amount: paidAmount,
-          currency: formData.currency,
-          status: paidAmount >= amount ? 'completed' : paidAmount > 0 ? 'partial' : 'pending',
+          paid_amount: 0,
+          currency: normalizeCurrency(formData.currency),
+          status: 'pending',
           due_date: formData.dueDate || null,
-          paid_at: paidAmount > 0 ? new Date().toISOString() : null,
           notes: formData.notes || null,
           intake_id: activeIntakeId,
         })
@@ -291,14 +345,15 @@ export function AddPaymentDialog({
 
       let payment = insertedPayment;
 
-      // Idempotent trigger updated an existing initial_deposit instead of inserting:
-      // re-fetch that row so the rest of the flow (transaction, receipt, allocations) works.
       if (!payment) {
-        const { data: existingPayment, error: existingError } = await supabase
+        let query = supabase
           .from('payments')
           .select()
           .eq('student_id', studentId)
           .eq('payment_type', formData.paymentType)
+          .neq('status', 'refunded');
+        if (activeIntakeId) query = query.eq('intake_id', activeIntakeId);
+        const { data: existingPayment, error: existingError } = await query
           .order('created_at', { ascending: false })
           .limit(1)
           .maybeSingle();
@@ -311,79 +366,24 @@ export function AddPaymentDialog({
         throw new Error('Could not create or locate the payment record');
       }
 
-      // If there's a paid amount, create a transaction record
-      if (paidAmount > 0 && payment) {
-        const { data: txData, error: txError } = await supabase
-          .from('payment_transactions')
-          .insert({
-            payment_id: payment.id,
-            amount: paidAmount,
-            gateway_fee: gatewayFee,
-            payment_method: formData.paymentMethod,
-            created_by: user?.id,
-            notes: formData.notes || null,
-            receipt_url: formData.receiptUrls[0] || null,
-            receipt_urls: formData.receiptUrls,
-          })
-          .select()
-          .single();
-
-        if (txError) {
-          console.error('Failed to create transaction:', txError);
-        }
-
-        // Auto-create gateway fee expense for fee-based payment methods
-        if (!txError && txData && gatewayFee > 0) {
-          const methodLabel = formData.paymentMethod === 'payme' ? 'PayMe' :
-                              formData.paymentMethod === 'click' ? 'Click' :
-                              formData.paymentMethod === 'uzum' ? 'Uzum' : 
-                              formData.paymentMethod;
-          
-          const { error: expenseError } = await supabase
-            .from('expenses')
-            .insert({
-              category: 'gateway_fee',
-              description: `${methodLabel} to'lov komissiyasi`,
-              amount: gatewayFee,
-              currency: formData.currency,
-              payment_method: formData.paymentMethod,
-              recipient: methodLabel,
-              expense_date: new Date().toISOString().split('T')[0],
-              notes: `Auto-generated fee for transaction ${txData.id}`,
-              linked_transaction_id: txData.id,
-            });
-
-          if (expenseError) {
-            console.error('Failed to create gateway fee expense:', expenseError);
-          }
-        }
-
-        // ONLY allocate budgets and distributions when payment is FULLY COMPLETED
-        const isFullyCompleted = paidAmount >= amount;
-        
-        if (isFullyCompleted) {
-          console.log('🎉 Payment fully completed! Triggering allocations...');
-          
-          // Auto-distribute operational fund (monthly salaries/rent/utilities)
-          await allocateOperationalFund(payment.id, studentId, paidAmount);
-          
-          // Auto-allocate student budgets
-          if (effectivePlan) {
-            await allocateBudgetsForPayment(studentId, effectivePlan, payment.id, activeIntakeId);
-          }
-          
-          // Auto-create staff bonus for this student (if not already exists)
-          if (effectivePlan) {
-            await createBonusForPayment(studentId, effectivePlan);
-          }
-          
-          // Auto-distribute income to owners (after deducting operational fund + student budgets + bonus)
-          await distributeIncomeFromPayment(payment.id, paidAmount, studentId);
-          
-          window.dispatchEvent(new CustomEvent('operational-fund-updated'));
-        } else {
-          console.log(`⏳ Payment still partial (${paidAmount}/${amount}). No allocations yet.`);
-        }
+      // 2. The money paid now, as the first transfer. recordInstallment also
+      //    books the gateway fee and, when this pays the bill in full, runs the
+      //    fund / budget / bonus / income follow-ups exactly once.
+      if (paidNow > 0) {
+        await recordInstallment({
+          paymentId: payment.id,
+          studentId,
+          amount: paidNow,
+          paidOn: formData.paidOn || todayIso(),
+          method: formData.paymentMethod,
+          gatewayFee: Number(formData.gatewayFee) || 0,
+          currency: normalizeCurrency(formData.paidCurrency),
+          exchangeRate: mixed ? validRate(formData.rate) : null,
+          notes: formData.notes,
+          receiptUrls: formData.receiptUrls,
+          plan: effectivePlan,
+          intakeId: activeIntakeId,
+        });
       }
 
       toast({
@@ -403,13 +403,18 @@ export function AddPaymentDialog({
         dueDate: '',
         notes: '',
         receiptUrls: [],
+        paidCurrency: planInfo?.currency || 'UZS',
+        rate: '',
+        paidOn: todayIso(),
+        priceRate: '',
       });
+      setPaidCurrencyTouched(false);
       onOpenChange(false);
       onSuccess();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: t('common.error'),
-        description: error.message || 'Failed to record payment',
+        description: (error as { message?: string })?.message || 'Failed to record payment',
         variant: 'destructive',
       });
     } finally {
@@ -418,6 +423,7 @@ export function AddPaymentDialog({
   };
 
   const netIncome = (Number(formData.paidAmount) || 0) - (Number(formData.gatewayFee) || 0);
+  const priceInOtherCurrency = !!planInfo && needsRate(planInfo.currency, formData.currency);
 
   // Get expected amounts for display
   const getExpectedAmounts = () => {
@@ -428,7 +434,7 @@ export function AddPaymentDialog({
         total: planInfo.priceInstallment,
         firstPayment: planInfo.firstPayment,
         secondPayment: planInfo.secondPayment,
-        label: `${formatPlanAmount(planInfo.firstPayment, planInfo.currency)} + ${formatPlanAmount(planInfo.secondPayment, planInfo.currency)} = ${formatPlanAmount(planInfo.priceInstallment, planInfo.currency)}`,
+        label: `${formatMoney(planInfo.firstPayment, planInfo.currency)} + ${formatMoney(planInfo.secondPayment, planInfo.currency)} = ${formatMoney(planInfo.priceInstallment, planInfo.currency)}`,
       };
     }
     
@@ -436,7 +442,7 @@ export function AddPaymentDialog({
       total: planInfo.priceOneTime,
       firstPayment: planInfo.priceOneTime,
       secondPayment: 0,
-      label: formatPlanAmount(planInfo.priceOneTime, planInfo.currency),
+      label: formatMoney(planInfo.priceOneTime, planInfo.currency),
     };
   };
 
@@ -524,11 +530,8 @@ export function AddPaymentDialog({
             </div>
 
             <div className="space-y-2">
-              <Label>Currency</Label>
-              <Select
-                value={formData.currency}
-                onValueChange={(value) => setFormData({ ...formData, currency: value })}
-              >
+              <Label>{t('payments.currency.bill', { defaultValue: 'Qarz valyutasi' })}</Label>
+              <Select value={formData.currency} onValueChange={handleCurrencyChange}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -546,12 +549,17 @@ export function AddPaymentDialog({
           {existingForType ? (
             <div className="space-y-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
               <p className="text-sm font-medium">{t('payments.installment.accountExists')}</p>
+              <p className="text-xs text-muted-foreground">
+                {t('payments.currency.anyCurrencyHint', {
+                  defaultValue: "Pul so'mda ham, dollarda ham kelishi mumkin — bo'lak qo'shayotganda valyuta va kursni tanlaysiz.",
+                })}
+              </p>
               {existingForType.amount !== undefined && existingForType.currency && (
                 <p className="text-sm text-muted-foreground">
                   {t('payments.balanceLine', {
-                    total: formatAmount(Number(existingForType.amount), existingForType.currency),
-                    paid: formatAmount(Number(existingForType.paid_amount ?? 0), existingForType.currency),
-                    left: formatAmount(
+                    total: formatMoney(Number(existingForType.amount), existingForType.currency),
+                    paid: formatMoney(Number(existingForType.paid_amount ?? 0), existingForType.currency),
+                    left: formatMoney(
                       Math.max(Number(existingForType.amount) - Number(existingForType.paid_amount ?? 0), 0),
                       existingForType.currency,
                     ),
@@ -585,28 +593,26 @@ export function AddPaymentDialog({
                 {t('payments.discount.listPrice')} *
               </Label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <MoneyAdornment currency={formData.currency} />
                 <Input
                   id="amount"
                   type="number"
                   value={formData.amount}
                   onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-                  placeholder="5,000,000"
-                  className="pl-9"
+                  placeholder={normalizeCurrency(formData.currency) === 'USD' ? '5000' : '5000000'}
+                  className="pl-12"
                   required
                 />
               </div>
-              {planInfo && formData.amount && (
-                <p className="text-xs text-muted-foreground">
-                  = {formatPlanAmount(Number(formData.amount), formData.currency)}
-                </p>
+              {formData.amount && Number(formData.amount) > 0 && (
+                <p className="text-xs text-muted-foreground">= {formatMoney(Number(formData.amount), formData.currency)}</p>
               )}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="discount">{t('payments.discount.label')}</Label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <MoneyAdornment currency={formData.currency} />
                 <Input
                   id="discount"
                   type="number"
@@ -618,7 +624,7 @@ export function AddPaymentDialog({
                       ? t('payments.discount.seasonPlaceholder', { percent: discountPercent })
                       : t('payments.discount.placeholder')
                   }
-                  className="pl-9"
+                  className="pl-12"
                 />
               </div>
               {(() => {
@@ -632,29 +638,104 @@ export function AddPaymentDialog({
                 return (
                   <p className="text-xs font-medium text-amber-600 dark:text-amber-500">
                     {t('payments.discount.due', {
-                      discount: formatPlanAmount(priced.discount, formData.currency),
-                      due: formatPlanAmount(priced.amount, formData.currency),
+                      discount: formatMoney(priced.discount, formData.currency),
+                      due: formatMoney(priced.amount, formData.currency),
                     })}
                   </p>
                 );
               })()}
             </div>
 
+          </div>
+
+          {priceInOtherCurrency && planInfo && (
+            <div className="space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3">
+              <p className="text-sm">
+                {t('payments.currency.planPriceOther', {
+                  defaultValue: "{{plan}} tarifi narxi {{price}}. Qarz {{bill}}da bo'lsa, narxni {{bill}}da yozing yoki kursni kiriting — o'zi hisoblaydi.",
+                  plan: planInfo.label,
+                  price: formatMoney(expectedAmounts?.firstPayment ?? planInfo.priceOneTime, planInfo.currency),
+                  bill: normalizeCurrency(formData.currency),
+                })}
+              </p>
+              <div className="flex items-end gap-2">
+                <div className="flex-1 space-y-1">
+                  <Label htmlFor="priceRate" className="text-xs">
+                    {t('payments.currency.rate', { defaultValue: "Hozirgi kurs: 1 USD necha so'm?" })}
+                  </Label>
+                  <Input
+                    id="priceRate"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="any"
+                    placeholder="12800"
+                    value={formData.priceRate}
+                    onChange={(e) => setFormData({ ...formData, priceRate: e.target.value })}
+                  />
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!validRate(formData.priceRate)}
+                  onClick={() => {
+                    const base = formData.paymentType === 'remaining_payment'
+                      ? planInfo.secondPayment
+                      : isInstallment ? planInfo.firstPayment : planInfo.priceOneTime;
+                    const converted = convertAmount(base, planInfo.currency, formData.currency, formData.priceRate);
+                    if (converted !== null) {
+                      setFormData({
+                        ...formData,
+                        amount: String(converted),
+                        // The same rate is most likely the one the money came in at.
+                        rate: formData.rate || formData.priceRate,
+                      });
+                    }
+                  }}
+                >
+                  {t('payments.currency.convertPrice', { defaultValue: 'Hisoblash' })}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="paidAmount">Paid Amount</Label>
+              <Label htmlFor="paidAmount">
+                {t('payments.currency.paidNow', { defaultValue: "Hozir to'langan summa" })} ({normalizeCurrency(formData.paidCurrency)})
+              </Label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <MoneyAdornment currency={formData.paidCurrency} />
                 <Input
                   id="paidAmount"
                   type="number"
                   value={formData.paidAmount}
                   onChange={(e) => setFormData({ ...formData, paidAmount: e.target.value })}
-                  placeholder="Enter if paid now"
-                  className="pl-9"
+                  placeholder={t('payments.currency.paidNowPlaceholder', { defaultValue: "To'lagan bo'lsa yozing" })}
+                  className="pl-12"
                 />
               </div>
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="paidOn">{t('payments.installment.paidOn')}</Label>
+              <DateField id="paidOn" value={formData.paidOn} onChange={(v) => setFormData({ ...formData, paidOn: v })} />
+            </div>
           </div>
+
+          {Number(formData.paidAmount) > 0 && (
+            <ReceivedCurrencyFields
+              idPrefix="add-payment"
+              accountCurrency={normalizeCurrency(formData.currency)}
+              currency={normalizeCurrency(formData.paidCurrency)}
+              onCurrencyChange={(c) => {
+                setPaidCurrencyTouched(true);
+                setFormData({ ...formData, paidCurrency: c });
+              }}
+              rate={formData.rate}
+              onRateChange={(r) => setFormData({ ...formData, rate: r })}
+              amount={Number(formData.paidAmount) || 0}
+            />
+          )}
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
@@ -680,16 +761,16 @@ export function AddPaymentDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="gatewayFee">Gateway Fee</Label>
+              <Label htmlFor="gatewayFee">Gateway Fee ({normalizeCurrency(formData.paidCurrency)})</Label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <MoneyAdornment currency={formData.paidCurrency} />
                 <Input
                   id="gatewayFee"
                   type="number"
                   value={formData.gatewayFee}
                   onChange={(e) => setFormData({ ...formData, gatewayFee: e.target.value })}
-                  placeholder="30,000"
-                  className="pl-9"
+                  placeholder="0"
+                  className="pl-12"
                 />
               </div>
             </div>
@@ -717,7 +798,7 @@ export function AddPaymentDialog({
             <div className="bg-success/20 rounded-lg p-3">
               <p className="text-sm text-muted-foreground">Net Income (You Will Receive):</p>
               <p className="text-xl font-bold text-success">
-                {netIncome.toLocaleString()} {formData.currency}
+                {formatMoney(netIncome, formData.paidCurrency)}
               </p>
             </div>
           )}
