@@ -1,0 +1,74 @@
+{
+  "_about": "HanPyol's App Store page, written by tool/asc_listing.py apply (2026-12-02). Screenshots come from test/screens/appstore_screens_test.dart (build/appstore/<lang>/).",
+  "version": "1.0.0",
+  "copyright": "2026 HanPyol",
+  "primary_category": "BUSINESS",
+  "secondary_category": "LIFESTYLE",
+  "content_rights": "DOES_NOT_USE_THIRD_PARTY_CONTENT",
+  "privacy_url": "https://hanpyol-tg.vercel.app/privacy.html",
+  "support_url": "https://hanpyol-tg.vercel.app/support.html",
+  "review": {
+    "demo_phone_e164": "821020261202",
+    "demo_phone_typed": "010-2026-1202",
+    "notes": "HanPyol is a job app for young people (mostly students) in Korea. A worker marks free days and a shift (day 주간 / night 야간); our staff match them with shifts posted by employers.\n\nSign in: the first screen asks for a phone number. Keep the country Korea (+82), type {phone} and tap the button. Enter the code {code}. This is a test number: no SMS is sent and the code always works. Then fill in the short profile (name, languages, schedule).\n\nPuyl are free in-app points used to open a job's details: 90 at sign-up and a free monthly top-up to 90. This version has no in-app purchases and no links to buy anything.\n\nLocation is used only, with permission, to show nearby jobs first. The camera is used to scan the QR code at the workplace. Account deletion: Profile > Help > Delete account.\n\nJobs are real shifts in Korea, so the list can be short or empty at some hours.",
+    "contact": {
+      "first": "Shakhzod",
+      "last": "Sunnatov",
+      "phone": "+998996882380",
+      "email": "shaxzodsunnatov23@gmail.com"
+    }
+  },
+  "age_rating": {
+    "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+    "contests": "NONE",
+    "gamblingSimulated": "NONE",
+    "horrorOrFearThemes": "NONE",
+    "matureOrSuggestiveThemes": "NONE",
+    "medicalOrTreatmentInformation": "NONE",
+    "profanityOrCrudeHumor": "NONE",
+    "sexualContentGraphicAndNudity": "NONE",
+    "sexualContentOrNudity": "NONE",
+    "violenceCartoonOrFantasy": "NONE",
+    "violenceRealistic": "NONE",
+    "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+    "gambling": false,
+    "unrestrictedWebAccess": false
+  },
+  "age_rating_2025": {
+    "messagingAndChat": true,
+    "userGeneratedContent": false,
+    "advertising": false,
+    "healthOrWellnessTopics": false,
+    "lootBox": false,
+    "parentalControls": false,
+    "ageAssurance": false,
+    "gunsOrOtherWeapons": "NONE",
+    "socialMedia": false
+  },
+  "locales": {
+    "en-US": {
+      "screens": "en",
+      "name": "HanPyol",
+      "subtitle": "Day & night jobs in Korea",
+      "keywords": "jobs,korea,part time,알바,shift,night shift,day job,work,student,uzbek,hiring,income",
+      "promotional_text": "Mark your free days, choose day or night shifts, and we find the job for you. 90 free puyl when you sign up.",
+      "description": "HanPyol helps young people in Korea find day and night part-time jobs, without scrolling through endless job boards.\n\nHOW IT WORKS\n• Mark your free days and choose day (주간) or night (야간) shifts.\n• Tell us what matters most: higher pay, easier work, or a place near you.\n• Our team finds a suitable job and sends it to you.\n• Open the job details, go to work, and check in with a QR code.\n\nPUYL\nPuyl is HanPyol's in-app point for opening job details. You get 90 puyl when you sign up, and every month your balance is topped up to 90 puyl for free. Invite friends to get more.\n\nALSO\n• Jobs near you on the map\n• Your schedule and past jobs in one place\n• Chat with the workplace about your shift\n• Uzbek, Russian, English and Korean"
+    },
+    "ru": {
+      "screens": "ru",
+      "name": "HanPyol",
+      "subtitle": "Дневная и ночная работа",
+      "keywords": "работа,корея,подработка,вакансии,смена,ночная смена,студент,узбек,заработок,알바",
+      "promotional_text": "Отметьте свободные дни, выберите дневную или ночную смену — работу мы найдём сами. 90 пюль бесплатно при регистрации.",
+      "description": "HanPyol помогает молодым людям в Корее найти дневную и ночную подработку без бесконечных досок объявлений.\n\nКАК ЭТО РАБОТАЕТ\n• Отметьте свободные дни и выберите смену: дневную (주간) или ночную (야간).\n• Скажите, что для вас важнее: оплата, лёгкая работа или место рядом.\n• Наша команда подберёт работу и пришлёт её вам.\n• Откройте детали, выходите на работу и отмечайтесь по QR-коду.\n\nПЮЛЬ\nПюль — внутренние баллы HanPyol для открытия деталей работы. При регистрации вы получаете 90 пюль, а каждый месяц баланс бесплатно пополняется до 90. Приглашайте друзей, чтобы получить больше.\n\nТАКЖЕ\n• Работа рядом на карте\n• Ваше расписание и прошлые смены в одном месте\n• Чат с местом работы\n• Узбекский, русский, английский и корейский языки"
+    },
+    "ko": {
+      "screens": "ko",
+      "name": "HanPyol",
+      "subtitle": "한국 주간·야간 알바",
+      "keywords": "알바,아르바이트,단기알바,일자리,주간,야간,구인,외국인,유학생,부업,한국",
+      "promotional_text": "쉬는 날과 주간·야간을 고르면 일자리는 저희가 찾아 드려요. 가입하면 90 퓰 무료.",
+      "description": "HanPyol은 한국에 사는 청년들이 주간·야간 아르바이트를 쉽게 찾도록 도와줍니다.\n\n이용 방법\n• 쉬는 날을 표시하고 주간 또는 야간을 고르세요.\n• 가장 중요한 것을 알려 주세요: 높은 시급, 쉬운 일, 가까운 곳.\n• 저희 팀이 맞는 일자리를 찾아 보내 드려요.\n• 상세 정보를 열고 출근해서 QR 코드로 출근 체크를 하세요.\n\n퓰\n퓰은 일자리 상세 정보를 여는 HanPyol 앱 포인트예요. 가입하면 90 퓰을 받고, 매달 무료로 90 퓰까지 채워 드려요. 친구를 초대하면 더 받아요.\n\n그 밖에\n• 지도에서 가까운 일자리\n• 일정과 지난 근무를 한곳에\n• 근무지와 채팅\n• 우즈베크어, 러시아어, 영어, 한국어 지원"
+    }
+  }
+}

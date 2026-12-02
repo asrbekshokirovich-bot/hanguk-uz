@@ -2,3 +2,7 @@ tags:
   # Full-screen renders with the real fonts (test/screens). CI runs them with
   # --update-goldens and publishes the PNGs for comparison with the prototype.
   screens:
+  # App Store screenshots (test/screens/appstore_screens_test.dart): the
+  # 6.7-inch iPhone frame at 3×, written to build/appstore/. Only the App
+  # Store workflow (ish-appstore.yml) runs them.
+  appstore:

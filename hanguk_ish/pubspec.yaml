@@ -2,7 +2,7 @@ name: hanguk_ish
 description: "HanPyol — Koreyada kunlik va qisqa smenali ishlar. Bitta kod, ikki ilova: ishchi (uz.hanguk.ish) va ish beruvchi (uz.hanguk.ish.biz)."
 publish_to: 'none'
 
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.11.4

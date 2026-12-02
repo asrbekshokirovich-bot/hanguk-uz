@@ -90,7 +90,7 @@ class CoinCard extends ConsumerWidget {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: HiText(l10n.coinsHowToGet,
+                    child: HiText(l10n.buyPyolsHowFree,
                         style: hiStyle(14, FontWeight.w600, height: 1.45, color: HiColors.ink)),
                   ),
                 ],
