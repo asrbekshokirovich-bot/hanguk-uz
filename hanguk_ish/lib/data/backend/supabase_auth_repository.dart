@@ -26,15 +26,35 @@ class SupabaseAuthRepository implements AuthRepository {
   String _e164(String phone) => SignInPhone.toE164(phone) ?? (throw const ShiftActionException('PHONE_INVALID'));
 
   @override
-  Future<void> sendCode(String phone) =>
-      authCall(() => _client.auth.signInWithOtp(phone: _e164(phone), data: ishSignUpData));
+  Future<void> sendCode(String phone) async {
+    // App Review's number gets no SMS: its code is checked in verifyCode.
+    if (_e164(phone) == ishReviewPhone) return;
+    await authCall(() => _client.auth.signInWithOtp(phone: _e164(phone), data: ishSignUpData));
+  }
 
   @override
   Future<void> verifyCode(String phone, String code) => authCall(() async {
         final token = code.trim();
         if (!RegExp(r'^\d{6}$').hasMatch(token)) throw const ShiftActionException('CODE_INVALID');
+        if (_e164(phone) == ishReviewPhone) return _reviewSignIn(token);
         await _client.auth.verifyOTP(phone: _e164(phone), token: token, type: OtpType.sms);
       });
+
+  /// App Review: the function checks the code and answers a one-time token
+  /// for the review account (as the Telegram sign-in does).
+  Future<void> _reviewSignIn(String code) async {
+    final Object? answer;
+    try {
+      answer = (await _client.functions.invoke(ishReviewLoginFunction,
+              method: HttpMethod.post, body: {'phone': ishReviewPhone, 'code': code}))
+          .data;
+    } on FunctionException {
+      throw const ShiftActionException('CODE_INVALID');
+    }
+    final tokenHash = answer is Map ? answer['token_hash'] : null;
+    if (tokenHash is! String || tokenHash.isEmpty) throw const ShiftActionException('CODE_INVALID');
+    await _client.auth.verifyOTP(tokenHash: tokenHash, type: OtpType.magiclink);
+  }
 
   @override
   Future<void> signInAnonymously() => authCall(() => _client.auth.signInAnonymously(data: ishSignUpData));

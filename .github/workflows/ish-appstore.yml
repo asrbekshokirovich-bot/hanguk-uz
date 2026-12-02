@@ -74,6 +74,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install pyjwt cryptography requests
+      - uses: supabase/setup-cli@v1
+        if: needs.mode.outputs.mode == 'apply'
+        with:
+          version: latest
       - uses: actions/download-artifact@v4
         if: needs.mode.outputs.mode == 'apply'
         with:
@@ -100,6 +104,14 @@ jobs:
               v=$(jq -r ".review.contact.$k // empty" hanguk_ish/ios/appstore/listing.json)
               export "REVIEW_${k^^}=$v"
             done
-            python3 hanguk_ish/tool/review_login.py
+            # The function that lets this number and code in (ish-review-login),
+            # with the same values as the review notes.
+            supabase secrets set --project-ref "$SUPABASE_PROJECT_ID" --yes \
+              "ISH_REVIEW_PHONE=$REVIEW_PHONE_E164" "ISH_REVIEW_CODE=$REVIEW_CODE" >/dev/null
+            for try in 1 2 3; do
+              if supabase functions deploy ish-review-login --project-ref "$SUPABASE_PROJECT_ID" --use-api --yes; then break; fi
+              [ "$try" = 3 ] && exit 1
+              echo "retrying in 20 s"; sleep 20
+            done
           fi
           python3 hanguk_ish/tool/asc_listing.py "$MODE"

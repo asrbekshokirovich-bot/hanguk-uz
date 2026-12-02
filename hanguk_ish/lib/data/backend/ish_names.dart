@@ -23,6 +23,11 @@ const ishIapFunction = 'ish-iap';
 /// Telegram Mini App sign-in (2026-11-26).
 const ishTelegramAuthFunction = 'ish-telegram-auth';
 
+/// App Review's sign-in (2026-12-02): this number skips the SMS; the code is
+/// checked by the ish-review-login function and opens only the review account.
+const ishReviewLoginFunction = 'ish-review-login';
+const ishReviewPhone = '+821020261202';
+
 /// What a sign-up from these apps carries (user_metadata): hanguk.uz's
 /// sign-up leaves the account alone, and HanPyol makes its profile.
 const ishSignUpData = {'app': 'hanguk_ish'};

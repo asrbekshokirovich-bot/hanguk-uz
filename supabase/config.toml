@@ -369,3 +369,6 @@ verify_jwt = false
 # funksiya ichida auth.getUser bilan tekshiriladi.
 [functions.ish-delete-account]
 verify_jwt = false
+
+[functions.ish-review-login]
+verify_jwt = false
