@@ -10,7 +10,13 @@
   "review": {
     "demo_phone_e164": "821020261202",
     "demo_phone_typed": "010-2026-1202",
-    "notes": "HanPyol is a job app for young people (mostly students) in Korea. A worker marks free days and a shift (day 주간 / night 야간); our staff match them with shifts posted by employers.\n\nSign in: the first screen asks for a phone number. Keep the country Korea (+82), type {phone} and tap the button. Enter the code {code}. This is a test number: no SMS is sent and the code always works. Then fill in the short profile (name, languages, schedule).\n\nPuyl are free in-app points used to open a job's details: 90 at sign-up and a free monthly top-up to 90. This version has no in-app purchases and no links to buy anything.\n\nLocation is used only, with permission, to show nearby jobs first. The camera is used to scan the QR code at the workplace. Account deletion: Profile > Help > Delete account.\n\nJobs are real shifts in Korea, so the list can be short or empty at some hours."
+    "notes": "HanPyol is a job app for young people (mostly students) in Korea. A worker marks free days and a shift (day 주간 / night 야간); our staff match them with shifts posted by employers.\n\nSign in: the first screen asks for a phone number. Keep the country Korea (+82), type {phone} and tap the button. Enter the code {code}. This is a test number: no SMS is sent and the code always works. Then fill in the short profile (name, languages, schedule).\n\nPuyl are free in-app points used to open a job's details: 90 at sign-up and a free monthly top-up to 90. This version has no in-app purchases and no links to buy anything.\n\nLocation is used only, with permission, to show nearby jobs first. The camera is used to scan the QR code at the workplace. Account deletion: Profile > Help > Delete account.\n\nJobs are real shifts in Korea, so the list can be short or empty at some hours.",
+    "contact": {
+      "first": "Shakhzod",
+      "last": "Sunnatov",
+      "phone": "+998996882380",
+      "email": "shaxzodsunnatov23@gmail.com"
+    }
   },
   "age_rating": {
     "alcoholTobaccoOrDrugUseOrReferences": "NONE",
