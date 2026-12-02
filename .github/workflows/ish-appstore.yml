@@ -1,0 +1,42 @@
+name: HanPyol — App Store listing
+
+# Reads (check) or writes (apply) HanPyol's App Store page through the App
+# Store Connect API: texts, screenshots, price, review info. Linux only, so it
+# is cheap. It never submits the app for review (2026-12-02).
+# Runs by hand, or by a commit that changes hanguk_ish/ios/appstore/run.txt
+# (its first word is the mode).
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [check, apply]
+        default: check
+  push:
+    paths: ['hanguk_ish/ios/appstore/run.txt']
+
+concurrency:
+  group: ish-appstore
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - name: Listing
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          mode="${MODE:-$(awk 'NR==1{print $1}' hanguk_ish/ios/appstore/run.txt)}"
+          python3 hanguk_ish/tool/asc_listing.py "$mode"
