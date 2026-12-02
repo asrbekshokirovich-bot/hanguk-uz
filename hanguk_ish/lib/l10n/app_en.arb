@@ -701,7 +701,7 @@
   "monthlyContact": "Phone: {phone}",
   "noCoinsBuy": "Not enough puyl. Tap «Get puyl».",
   "notifCoinsTitle": "+{n} puyl",
-  "notifCoinsTopup": "Your payment arrived.",
+  "notifCoinsTopup": "Puyl were added to your balance.",
   "notifCoinsMonthly": "Free puyl for this month.",
   "notifCoinsReferral": "For inviting a friend.",
   "notifCoinsStaff": "A gift from Hanguk.",

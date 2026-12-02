@@ -701,7 +701,7 @@
   "monthlyContact": "Телефон: {phone}",
   "noCoinsBuy": "Недостаточно пюль. Нажмите «Получить пюль».",
   "notifCoinsTitle": "+{n} пюль",
-  "notifCoinsTopup": "Ваш платёж получен.",
+  "notifCoinsTopup": "На ваш баланс добавлены пюль.",
   "notifCoinsMonthly": "Бесплатные пюль на этот месяц.",
   "notifCoinsReferral": "За приглашённого друга.",
   "notifCoinsStaff": "Подарок от Hanguk.",

@@ -701,7 +701,7 @@
   "monthlyContact": "전화: {phone}",
   "noCoinsBuy": "퓰이 부족해요. «퓰 받기»를 누르세요.",
   "notifCoinsTitle": "+{n} 퓰",
-  "notifCoinsTopup": "입금이 확인됐어요.",
+  "notifCoinsTopup": "퓰이 충전되었어요.",
   "notifCoinsMonthly": "이번 달 무료 퓰이에요.",
   "notifCoinsReferral": "친구 초대 보상이에요.",
   "notifCoinsStaff": "Hanguk의 선물이에요.",

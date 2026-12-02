@@ -3582,7 +3582,7 @@
       }
     }
   },
-  "notifCoinsTopup": "To'lovingiz keldi.",
+  "notifCoinsTopup": "Hisobingizga puyl qo'shildi.",
   "@notifCoinsTopup": {
     "description": "Puyl, invite and free days (2026-11-24)."
   },
