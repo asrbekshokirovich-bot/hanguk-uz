@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-01T05:51:38+00:00",
+ "last_run": "2026-12-02T04:29:29+00:00",
  "seen": {
   "http://enter.konkuk.ac.kr/submenu.do?menuurl=k8b%2fCUaWlntKYwhT%2fh%2bKUA%3d%3d&": [],
   "https://adm-u.postech.ac.kr/": [
@@ -22,6 +22,7 @@
    "c1e9e989970c6019"
   ],
   "https://admission.cau.ac.kr/main.do": [
+   "acc06d091fd21df2",
    "8f22cd899c6a28ca",
    "eafa953334455cce",
    "e515d886a93c34aa",
@@ -45,6 +46,7 @@
    "445cbeb119e75866"
   ],
   "https://admission.cha.ac.kr/": [
+   "eaa7265d4116af8c",
    "39f15fe828b2ba4f",
    "f900402b6e017dd7",
    "3ecd913aafbb15e8",
@@ -52,6 +54,7 @@
    "2ce4ec91cb80d791"
   ],
   "https://admission.daejin.ac.kr/main.do": [
+   "2d7415786e9296a7",
    "9b6bc2ef24b0813b",
    "e6213fd28d20fa11",
    "25810f65649d2d1c"
@@ -578,6 +581,7 @@
    "c7fd4204e3f71611"
   ],
   "https://ibsi.hannam.ac.kr/adms4/main/index_main.asp": [
+   "62cc82f816dca7c0",
    "d5909240d63c076e",
    "e9dd6d9402e52e65",
    "931d2f6218b292d5",
@@ -1270,6 +1274,8 @@
   ],
   "https://www.ajou.ac.kr/kr/admission/list01.do": [],
   "https://www.bdu.ac.kr/ent/index.do": [
+   "1f1fe035747d5834",
+   "d2916260a9ac1123",
    "6c78567a6933e7a2",
    "cf904752946a2e67",
    "33d6051257d367e4",
