@@ -76,7 +76,7 @@ jobs:
         if: success() || failure()
         run: |
           mkdir -p build
-          flutter test --exclude-tags screens --exclude-tags appstore --coverage --reporter github --file-reporter expanded:build/test_report.txt
+          flutter test --exclude-tags "screens || appstore" --coverage --reporter github --file-reporter expanded:build/test_report.txt
 
       # Which lines of lib/ the tests above run, and the least covered files
       # (the job summary; coverage/lcov.info goes with the screens).
@@ -162,7 +162,7 @@ jobs:
           TZ: ${{ matrix.tz }}
         run: |
           date
-          flutter test --exclude-tags screens --exclude-tags appstore --reporter github
+          flutter test --exclude-tags "screens || appstore" --reporter github
 
   apk:
     name: Build APKs (worker + employer, arm64)

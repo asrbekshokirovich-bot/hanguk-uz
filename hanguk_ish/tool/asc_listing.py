@@ -137,7 +137,7 @@ def soft(label, fn):
         say(f"- {label}: done")
         return True
     except SystemExit as e:
-        say(f"- {label}: NOT done — {str(e)[:300]}")
+        say(f"- {label}: NOT done — {str(e)[:1500]}")
         return False
 
 
@@ -163,10 +163,9 @@ def apply(api, app):
 
     def age():
         decl = api.call("GET", f"/appInfos/{info['id']}/ageRatingDeclaration")["data"]
+        # Apple's 2025 questions must come in the same request as the old ones.
         api.call("PATCH", f"/ageRatingDeclarations/{decl['id']}", json={"data": {"type": "ageRatingDeclarations", "id": decl["id"],
-            "attributes": spec["age_rating"]}})
-        soft("age rating (2025 questions)", lambda: api.call("PATCH", f"/ageRatingDeclarations/{decl['id']}", json={"data": {
-            "type": "ageRatingDeclarations", "id": decl["id"], "attributes": spec["age_rating_2025"]}}))
+            "attributes": {**spec["age_rating"], **spec["age_rating_2025"]}}})
     soft("age rating", age)
 
     versions = api.call("GET", f"/apps/{app_id}/appStoreVersions", params={"filter[platform]": "IOS", "limit": 10})["data"]

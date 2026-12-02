@@ -36,7 +36,8 @@
     "lootBox": false,
     "parentalControls": false,
     "ageAssurance": false,
-    "gunsOrOtherWeapons": "NONE"
+    "gunsOrOtherWeapons": "NONE",
+    "socialMedia": false
   },
   "locales": {
     "en-US": {
