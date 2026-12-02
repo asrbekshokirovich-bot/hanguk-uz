@@ -1,8 +1,11 @@
 name: HanPyol — App Store listing
 
-# Reads (check) or writes (apply) HanPyol's App Store page through the App
-# Store Connect API: texts, screenshots, price, review info. Linux only, so it
-# is cheap. It never submits the app for review (2026-12-02).
+# HanPyol's App Store page through the App Store Connect API (2026-12-02):
+#   check    shows what App Store Connect holds (changes nothing)
+#   screens  renders the screenshots only (an artifact to look at)
+#   apply    screenshots + texts, categories, age rating, review info and
+#            the App Review test sign-in, then attaches the 1.0.0 build
+# It never submits the app for review: a person does that.
 # Runs by hand, or by a commit that changes hanguk_ish/ios/appstore/run.txt
 # (its first word is the mode).
 
@@ -11,7 +14,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [check, apply]
+        options: [check, screens, apply]
         default: check
   push:
     paths: ['hanguk_ish/ios/appstore/run.txt']
@@ -23,20 +26,80 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  SUPABASE_PROJECT_ID: lysjdtyanhdfphqyijsr
+
 jobs:
+  mode:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.m.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        env:
+          MODE: ${{ inputs.mode }}
+        run: echo "mode=${MODE:-$(awk 'NR==1{print $1}' hanguk_ish/ios/appstore/run.txt)}" >> "$GITHUB_OUTPUT"
+
+  screens:
+    needs: mode
+    if: needs.mode.outputs.mode != 'check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: hanguk_ish
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: Render the App Store screenshots
+        run: flutter test --tags appstore test/screens/appstore_screens_test.dart --reporter github
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hanpyol-appstore-screens
+          path: hanguk_ish/build/appstore
+          if-no-files-found: error
+
   listing:
+    needs: [mode, screens]
+    if: always() && (needs.mode.outputs.mode == 'check' || (needs.mode.outputs.mode == 'apply' && needs.screens.result == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - run: pip install pyjwt cryptography requests
-      - name: Listing
+      - uses: actions/download-artifact@v4
+        if: needs.mode.outputs.mode == 'apply'
+        with:
+          name: hanpyol-appstore-screens
+          path: ${{ runner.temp }}/screens
+      - name: App Review test sign-in and listing
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          MODE: ${{ inputs.mode }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          MODE: ${{ needs.mode.outputs.mode }}
+          SCREENS_DIR: ${{ runner.temp }}/screens
         run: |
           set -euo pipefail
-          mode="${MODE:-$(awk 'NR==1{print $1}' hanguk_ish/ios/appstore/run.txt)}"
-          python3 hanguk_ish/tool/asc_listing.py "$mode"
+          if [ "$MODE" = apply ]; then
+            # The reviewer's code: new each run, set in Supabase and in the
+            # review notes by the same run, so the two always agree.
+            REVIEW_CODE=$(python3 -c 'import secrets; print(f"{secrets.randbelow(900000) + 100000}")')
+            echo "::add-mask::$REVIEW_CODE"
+            export REVIEW_CODE
+            export REVIEW_PHONE_E164=$(jq -r .review.demo_phone_e164 hanguk_ish/ios/appstore/listing.json)
+            for k in first last phone email; do
+              v=$(jq -r ".review.contact.$k // empty" hanguk_ish/ios/appstore/listing.json)
+              export "REVIEW_${k^^}=$v"
+            done
+            python3 hanguk_ish/tool/review_login.py
+          fi
+          python3 hanguk_ish/tool/asc_listing.py "$MODE"

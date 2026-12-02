@@ -125,6 +125,10 @@ class _BuyPyolsSheetState extends ConsumerState<BuyPyolsSheet> {
     final l10n = WorkerL10n.of(context);
     final referral = ref.watch(referralProvider).value;
     final balance = ref.watch(coinsProvider).value?.balance;
+    // No store products on this phone (none set up yet — the first iOS
+    // version, 2026-12-02): only the free ways, and no word of buying.
+    final products = kIsWeb ? null : ref.watch(storeProductsProvider);
+    final noStore = products != null && (products.hasError || (products.hasValue && products.value!.isEmpty));
     final title = hiStyle(18, FontWeight.w800, color: HiColors.ink);
     final body = hiStyle(14, FontWeight.w500, height: 1.45, color: HiColors.inkMuted);
     final strong = hiStyle(15, FontWeight.w700, color: HiColors.ink);
@@ -142,7 +146,7 @@ class _BuyPyolsSheetState extends ConsumerState<BuyPyolsSheet> {
                 HiText('$balance P', style: hiStyle(28, FontWeight.w800, color: HiColors.ink)),
               ],
               const SizedBox(height: 6),
-              HiText(l10n.buyPyolsHow, style: body),
+              HiText(noStore ? l10n.buyPyolsHowFree : l10n.buyPyolsHow, style: body),
               const SizedBox(height: 14),
               if (kIsWeb)
                 // The web app / Telegram mini app: no store — bank transfer.
@@ -156,8 +160,8 @@ class _BuyPyolsSheetState extends ConsumerState<BuyPyolsSheet> {
                     router.push(bankTopupPath);
                   },
                 )
-              else
-              ref.watch(storeProductsProvider).when(
+              else if (!noStore)
+              products!.when(
                     loading: () => const Center(
                         child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator())),
                     error: (_, _) => HiText(l10n.storeUnavailable, style: body),
