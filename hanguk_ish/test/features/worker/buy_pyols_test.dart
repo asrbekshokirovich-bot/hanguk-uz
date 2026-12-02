@@ -22,7 +22,7 @@ void main() {
     }
   });
 
-  testWidgets('«Puyl olish»: the store packs; a purchase adds the puyl', (tester) async {
+  testWidgets('«Puyl olish» on the phone: nothing to buy, only the free ways (2026-12-02)', (tester) async {
     final container = workerContainer();
     addTearDown(container.dispose);
     await tester.pumpWidget(workerHarness(
@@ -31,10 +31,9 @@ void main() {
     ));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    expect(find.text('30 P — ₩3,300'), findsOneWidget);
-    expect(find.text('300 P — ₩24,000'), findsOneWidget);
-    await tester.tap(find.text('100 P — ₩9,900'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining("+100 P qo'shildi"), findsOneWidget);
+    expect(find.textContaining('Puylni bepul oling'), findsOneWidget);
+    for (final banned in ['₩', 'sotib', 'karta', "to'lov"]) {
+      expect(find.textContaining(banned), findsNothing, reason: banned);
+    }
   });
 }
