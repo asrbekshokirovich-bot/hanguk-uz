@@ -239,6 +239,27 @@ def apply(api, app):
     say("Nothing was submitted for review.")
 
 
+def ensure_free(api, app):
+    """A free price schedule (base territory USA), when the app has none."""
+    try:
+        manual = api.call("GET", f"/appPriceSchedules/{app['id']}/manualPrices", params={"limit": 1})["data"]
+    except SystemExit:
+        manual = []
+    if manual:
+        say("- price: already set")
+        return
+    points = api.call("GET", f"/apps/{app['id']}/appPricePoints", params={"filter[territory]": "USA", "limit": 200})["data"]
+    free = next(p for p in points if float(p["attributes"]["customerPrice"]) == 0.0)
+    api.call("POST", "/appPriceSchedules", json={
+        "data": {"type": "appPriceSchedules", "relationships": {
+            "app": {"data": {"type": "apps", "id": app["id"]}},
+            "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
+            "manualPrices": {"data": [{"type": "appPrices", "id": "${free}"}]}}},
+        "included": [{"type": "appPrices", "id": "${free}", "attributes": {"startDate": None},
+                      "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free["id"]}}}}]})
+    say("- price: set to free")
+
+
 def submit(api, app):
     """Sends the version waiting in PREPARE_FOR_SUBMISSION to App Review."""
     versions = [v for v in api.call("GET", f"/apps/{app['id']}/appStoreVersions", params={"limit": 10})["data"]
@@ -250,6 +271,7 @@ def submit(api, app):
     if not build:
         raise SystemExit("::error::The version has no build attached.")
     say(f"### Submitting {v['attributes']['versionString']} (build id {build['id']})")
+    ensure_free(api, app)
     open_subs = api.call("GET", f"/apps/{app['id']}/reviewSubmissions",
                          params={"filter[platform]": "IOS", "filter[state]": "READY_FOR_REVIEW"})["data"]
     if open_subs:
