@@ -4,7 +4,8 @@
   check   prints what App Store Connect holds now (nothing is changed)
   apply   writes the listing from hanguk_ish/ios/appstore/ (see listing.json)
 
-Nothing here submits the app for review: that stays a person's decision.
+  submit  sends the prepared version to App Review — run only on the
+          owner's explicit yes (2026-12-03: «xa ikkalasiga ham»).
 Never prints keys. Env as ios_signing.py: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8.
 """
 import argparse
@@ -238,15 +239,46 @@ def apply(api, app):
     say("Nothing was submitted for review.")
 
 
+def submit(api, app):
+    """Sends the version waiting in PREPARE_FOR_SUBMISSION to App Review."""
+    versions = [v for v in api.call("GET", f"/apps/{app['id']}/appStoreVersions", params={"limit": 10})["data"]
+                if v["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED")]
+    if not versions:
+        raise SystemExit("::error::No version is waiting to be submitted.")
+    v = versions[0]
+    build = api.call("GET", f"/appStoreVersions/{v['id']}/build").get("data")
+    if not build:
+        raise SystemExit("::error::The version has no build attached.")
+    say(f"### Submitting {v['attributes']['versionString']} (build id {build['id']})")
+    open_subs = api.call("GET", f"/apps/{app['id']}/reviewSubmissions",
+                         params={"filter[platform]": "IOS", "filter[state]": "READY_FOR_REVIEW"})["data"]
+    if open_subs:
+        sub = open_subs[0]
+    else:
+        sub = api.call("POST", "/reviewSubmissions", json={"data": {"type": "reviewSubmissions",
+            "attributes": {"platform": "IOS"},
+            "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}}}})["data"]
+    items = api.call("GET", f"/reviewSubmissions/{sub['id']}/items")["data"]
+    if not items:
+        api.call("POST", "/reviewSubmissionItems", json={"data": {"type": "reviewSubmissionItems",
+            "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}},
+                              "appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
+    done = api.call("PATCH", f"/reviewSubmissions/{sub['id']}", json={"data": {"type": "reviewSubmissions", "id": sub["id"],
+        "attributes": {"submitted": True}}})["data"]
+    say(f"- review submission {sub['id']}: {done['attributes'].get('state')}")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["check", "apply"])
+    ap.add_argument("mode", choices=["check", "apply", "submit"])
     ap.add_argument("--bundle-id", default="uz.hanguk.ish")
     a = ap.parse_args()
     api = Api()
     app = app_of(api, a.bundle_id)
     if a.mode == "check":
         check(api, app)
+    elif a.mode == "submit":
+        submit(api, app)
     else:
         apply(api, app)
 

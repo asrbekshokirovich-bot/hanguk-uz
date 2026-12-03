@@ -14,7 +14,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [check, screens, apply]
+        options: [check, screens, apply, submit]
         default: check
   push:
     paths: ['hanguk_ish/ios/appstore/run.txt']
@@ -43,7 +43,7 @@ jobs:
 
   screens:
     needs: mode
-    if: needs.mode.outputs.mode != 'check'
+    if: needs.mode.outputs.mode != 'check' && needs.mode.outputs.mode != 'submit'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -68,7 +68,7 @@ jobs:
 
   listing:
     needs: [mode, screens]
-    if: always() && (needs.mode.outputs.mode == 'check' || (needs.mode.outputs.mode == 'apply' && needs.screens.result == 'success'))
+    if: always() && (needs.mode.outputs.mode == 'check' || needs.mode.outputs.mode == 'submit' || (needs.mode.outputs.mode == 'apply' && needs.screens.result == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
