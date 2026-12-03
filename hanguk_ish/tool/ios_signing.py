@@ -51,6 +51,11 @@ class Api:
         if r.status_code >= 400:
             errors = r.json().get("errors", []) if r.headers.get("content-type", "").startswith("application/json") else []
             detail = "; ".join(f"{e.get('code')}: {e.get('detail')}" for e in errors) or r.text[:300]
+            # App Store Connect hides the real reasons in meta.associatedErrors.
+            for e in errors:
+                for path_, subs in ((e.get("meta") or {}).get("associatedErrors") or {}).items():
+                    for sub in subs:
+                        detail += f"\n  - {sub.get('code')}: {sub.get('detail')}"
             raise SystemExit(f"::error::{method} {path} → {r.status_code} {detail}")
         return r.json() if r.content else {}
 
