@@ -112,8 +112,11 @@ jobs:
           set -euo pipefail
           latest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -E 'Xcode_(2[6-9]|[3-9][0-9])' | sort -V | tail -1 || true)
           if [ -n "$latest" ]; then sudo xcode-select -s "$latest/Contents/Developer"; fi
-          xcodebuild -version
-          major=$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')
+          # Read the whole output once: `| head -1` closes the pipe early and
+          # xcodebuild (Xcode 26.6) crashes on the broken pipe.
+          version=$(xcodebuild -version)
+          echo "$version"
+          major=$(printf '%s\n' "$version" | sed -nE '1s/Xcode ([0-9]+).*/\1/p')
           if [ "$major" -lt 26 ]; then
             echo "::error::Xcode $major found; App Store Connect needs Xcode 26 or later."
             exit 1
