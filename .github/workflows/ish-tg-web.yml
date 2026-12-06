@@ -44,6 +44,12 @@ env:
   SUPABASE_PUBLISHABLE_KEY: sb_publishable_Ne64VlXnQ7tWJJ1e7aQLGg_5OgQiof3
   VERCEL_PROJECT: hanpyol-tg
   VERCEL_CLI: vercel@64.7.0
+  # The staff group where the bot's puyl orders are approved (2026-12-06): its
+  # chat id (send /chatid in the group). Empty: paid orders go to the usual
+  # staff alerts and are approved in the CRM.
+  ISH_PAY_CHAT_ID: '-1005931607816'
+  # HanPyol's App Store page, once Apple has approved it. Empty: no button.
+  ISH_APP_STORE_URL: ''
 
 jobs:
   function:
@@ -70,6 +76,9 @@ jobs:
         run: |
           set -euo pipefail
           supabase secrets set --project-ref "$SUPABASE_PROJECT_ID" --yes "TELEGRAM_HANPYOL_BOT_TOKEN=$BOT_TOKEN" >/dev/null
+          for kv in "ISH_PAY_CHAT_ID=$ISH_PAY_CHAT_ID" "ISH_APP_STORE_URL=$ISH_APP_STORE_URL"; do
+            if [ -n "${kv#*=}" ]; then supabase secrets set --project-ref "$SUPABASE_PROJECT_ID" --yes "$kv" >/dev/null; fi
+          done
           # HanPyol's own functions: the Telegram sign-in, and the two that send
           # through Telegram (notices by the HanPyol bot, the staff alerts) —
           # deployed here too, so HanPyol does not wait on the whole site's deploy.
@@ -161,8 +170,9 @@ jobs:
           # comes from the token, as in supabase/functions/ish-tg-bot/bot.ts.
           secret=$(printf '%s' "$BOT_TOKEN" | sha256sum | cut -c1-32)
           call setWebhook "$(jq -n --arg url "$SUPABASE_URL/functions/v1/ish-tg-bot" --arg s "$secret" \
-            '{url: $url, secret_token: $s, allowed_updates: ["message"], drop_pending_updates: true}')"
-          call setMyCommands '{"commands": [{"command": "start", "description": "HanPyol ilovasini ochish"}]}'
+            '{url: $url, secret_token: $s, allowed_updates: ["message", "callback_query"], drop_pending_updates: true}')"
+          call setMyCommands '{"commands": [{"command": "start", "description": "Boshlash"}, {"command": "app", "description": "Ilovani yuklab olish yoki ochish"}, {"command": "puyl", "description": "Puyl olish"}, {"command": "yordam", "description": "Yordam"}]}'
+          call setMyCommands '{"language_code": "ru", "commands": [{"command": "start", "description": "Начать"}, {"command": "app", "description": "Скачать или открыть приложение"}, {"command": "puyl", "description": "Купить пюль"}, {"command": "yordam", "description": "Помощь"}]}'
           call setMyName '{"name": "HanPyol"}' || true
           call setMyShortDescription '{"short_description": "Koreyada kunlik va oylik ish. Pastdagi «HanPyol» tugmasini bosing."}'
           call setMyDescription '{"description": "HanPyol — Koreyadagi yoshlar uchun ish ilovasi: kunlik va oylik ishlar, puyl, QR bilan ishga kelish. Ochish uchun pastdagi «HanPyol» tugmasini bosing."}'
