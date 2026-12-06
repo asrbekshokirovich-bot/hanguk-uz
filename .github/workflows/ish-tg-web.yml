@@ -47,7 +47,7 @@ env:
   # The staff group where the bot's puyl orders are approved (2026-12-06): its
   # chat id (send /chatid in the group). Empty: paid orders go to the usual
   # staff alerts and are approved in the CRM.
-  ISH_PAY_CHAT_ID: ''
+  ISH_PAY_CHAT_ID: '-1005931607816'
   # HanPyol's App Store page, once Apple has approved it. Empty: no button.
   ISH_APP_STORE_URL: ''
 
