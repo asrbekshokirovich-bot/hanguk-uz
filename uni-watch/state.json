@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-06T22:27:20+00:00",
+ "last_run": "2026-12-07T13:18:46+00:00",
  "seen": {
   "http://enter.konkuk.ac.kr/submenu.do?menuurl=k8b%2fCUaWlntKYwhT%2fh%2bKUA%3d%3d&": [],
   "https://adm-u.postech.ac.kr/": [
@@ -102,6 +102,7 @@
   "https://admission.hallym.ac.kr/": [],
   "https://admission.inha.ac.kr/cms/FR_CON/index.do?MENU_ID=170": [],
   "https://admission.inu.ac.kr/main.do": [
+   "231bbfae92e063e2",
    "2cd4333034267c52",
    "1333b878ef9ada7c",
    "772a6d2f5f420924",
@@ -265,6 +266,8 @@
    "ea8b4e27b0c20427"
   ],
   "https://adms.hufs.ac.kr/index.do": [
+   "4b61b639e8d65960",
+   "9910b521c2d69830",
    "841de9cf2c1fa51e",
    "9a3acf488d041945",
    "172d054ceeb7a1f2",
@@ -318,6 +321,7 @@
   "https://dst.ac.kr": [],
   "https://dsu.ac.kr": [],
   "https://ent.donga.ac.kr/": [
+   "b9c4e970828be1d2",
    "3886fd4f9d2c308e",
    "29027b34a2224091",
    "effe529e86f3175b",
@@ -470,6 +474,7 @@
   ],
   "https://go.hanyang.ac.kr/web/notice/notice_list.do?m_type=JEOEGUK": [],
   "https://go.hycu.ac.kr/": [
+   "2a34033a325187bf",
    "dbe363894e07648f",
    "2b8dac4c5cc46401",
    "3d3a5623ebb7c5d7",
@@ -569,6 +574,7 @@
    "953a0be303122d3f"
   ],
   "https://ibhak.gimcheon.ac.kr/": [
+   "a68385d5e0ebbd11",
    "993ce8ee4846ea05",
    "4adf98d5b53d3810"
   ],
@@ -669,6 +675,7 @@
    "f816ace8755efd9e"
   ],
   "https://ilove.sunmoon.ac.kr/main.do": [
+   "c54e7b71cf59bf0b",
    "e8e0aa6c10c4d24b",
    "730fa88ba7b41158",
    "0e37a77635641c11",
@@ -711,6 +718,7 @@
    "5baba6ec78cc9321"
   ],
   "https://iphak.gwangju.ac.kr/": [
+   "b70b854f179d3d34",
    "2d12084cd0478ba1",
    "f21b23596a076972",
    "2e6af7035c696e9b",
@@ -777,6 +785,7 @@
   ],
   "https://iphak.kyungmin.ac.kr/": [],
   "https://iphak.mju.ac.kr/main/index.php": [
+   "ca479a3963e062c9",
    "ff1fb43acde9accb",
    "f1ee867b9248133a"
   ],
@@ -840,6 +849,7 @@
    "ee0b1b5d620ee938"
   ],
   "https://ipsi.cku.ac.kr/sites/iphak/index.do": [
+   "12e7f6aba5ac0950",
    "4c889ebdeb58e507",
    "10f2410cec283c54",
    "fd7efc1b49db8149",
@@ -1041,6 +1051,8 @@
   "https://ipsi.kcn.ac.kr/": [],
   "https://ipsi.kdu.ac.kr/": [],
   "https://ipsi.kongju.ac.kr/kor": [
+   "b04e9259719eb84b",
+   "3255e2588f2a7c89",
    "f20dee645102a636",
    "9f4d2e3af576b51b",
    "bbbf76d51e5d6d10",
@@ -1111,6 +1123,7 @@
   ],
   "https://ipsi.mokpo.ac.kr/": [],
   "https://ipsi.nambu.ac.kr/": [
+   "307208991a090bbe",
    "7c0efdd3354aed67",
    "0d49d6112e436701",
    "b32d3358d420dd49",
