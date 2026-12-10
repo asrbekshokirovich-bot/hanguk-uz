@@ -278,7 +278,16 @@ void main() {
       expect(catalogRegionOf('Yongin'), CatalogRegion.gyeonggi);
       expect(catalogRegionOf('Gwangju (Gyeonggi-do)'), CatalogRegion.gyeonggi);
       expect(catalogRegionOf('Gwangju'), CatalogRegion.gwangju);
-      expect(catalogRegionOf('Gongju'), CatalogRegion.other);
+      expect(catalogRegionOf('Gongju'), CatalogRegion.chungnam);
+      expect(catalogRegionOf('Cheongju (Chungcheongbuk-do)'), CatalogRegion.chungbuk);
+      expect(catalogRegionOf('Jinju (Gyeongnam)'), CatalogRegion.gyeongnam);
+      expect(catalogRegionOf('Incheon (Songdo)'), CatalogRegion.incheon);
+      expect(catalogRegionOf('Seoul / Sejong'), CatalogRegion.seoul);
+      expect(catalogRegionOf('Gwangju / Paju'), CatalogRegion.gwangju);
+      // The city wins over region_code; region_code fills in when it says nothing.
+      expect(catalogRegionOf('Yangju', regionCode: '강원'), CatalogRegion.gyeonggi);
+      expect(catalogRegionOf(null, regionCode: '충북'), CatalogRegion.chungbuk);
+      expect(catalogRegionOf('Atlantis'), CatalogRegion.other);
       expect(catalogRegionOf(null), CatalogRegion.other);
     });
 

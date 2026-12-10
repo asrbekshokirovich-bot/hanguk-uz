@@ -99,13 +99,18 @@ class _OrbLocation extends FloatingActionButtonLocation {
   );
 }
 
-/// The round button in the middle of the bar: the best admission chance (or
-/// "?%") over "BAHOLASH". Lime while its screen is open, white otherwise.
+/// The round button in the middle of the bar: an icon (or a short [value]
+/// such as "86%") over its label. Lime while its screen is open, white
+/// otherwise.
 class FdNavOrb extends StatefulWidget {
-  const FdNavOrb({super.key, required this.value, required this.label, required this.active, required this.onTap});
+  const FdNavOrb({super.key, this.value, this.glyph, required this.label, required this.active, required this.onTap})
+    : assert(value != null || glyph != null, 'the orb shows a value or an icon');
 
-  /// "86%" or "?%".
-  final String value;
+  /// "86%"; shown in place of [glyph] when given.
+  final String? value;
+
+  /// The icon over the label when there is no [value].
+  final LucideGlyph? glyph;
   final String label;
   final bool active;
   final VoidCallback onTap;
@@ -128,7 +133,7 @@ class _FdNavOrbState extends State<FdNavOrb> {
     return Semantics(
       button: true,
       selected: widget.active,
-      label: '${widget.label} ${widget.value}',
+      label: widget.value == null ? widget.label : '${widget.label} ${widget.value}',
       excludeSemantics: true,
       child: GestureDetector(
         onTapDown: (_) => _press(true),
@@ -150,9 +155,18 @@ class _FdNavOrbState extends State<FdNavOrb> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(widget.value, style: fdText(16, FontWeight.w800, fg, height: 1)),
-                const SizedBox(height: 1),
-                Text(widget.label, style: fdText(8, FontWeight.w800, fg, height: 1.2)),
+                if (widget.value case final value?)
+                  Text(value, style: fdText(16, FontWeight.w800, fg, height: 1))
+                else
+                  Lucide(widget.glyph!, size: 20, color: fg),
+                const SizedBox(height: 2),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(widget.label, maxLines: 1, style: fdText(8, FontWeight.w800, fg, height: 1.2)),
+                  ),
+                ),
               ],
             ),
           ),

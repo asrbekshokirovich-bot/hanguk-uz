@@ -44,7 +44,8 @@ class FilterScreen extends ConsumerWidget {
     // How many each city group would show with the other choices as they are.
     final regionCounts = <String, int>{};
     for (final u in boardResults(ref, all, f.copyWith(regions: const {}))) {
-      final r = catalogRegionOf(guidelineFor(u, f)?.city ?? u.city);
+      final g = guidelineFor(u, f) ?? u.primary;
+      final r = catalogRegionOf(g.city ?? u.city, regionCode: g.regionCode);
       regionCounts[r] = (regionCounts[r] ?? 0) + 1;
     }
 

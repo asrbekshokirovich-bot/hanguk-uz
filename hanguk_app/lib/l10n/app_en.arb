@@ -7188,5 +7188,82 @@
   "fdReportFillFirstCta": "Fill in the test",
   "@fdReportFillFirst": {
     "description": "Report screen headline when no test answer was given yet."
+  },
+  "fdNavProfile": "Profile",
+  "@fdNavProfile": {
+    "description": "Bottom nav tab: the personal cabinet (student, Arizam, Hujjatlar, settings)."
+  },
+  "profileStudent": "Hanguk student",
+  "@profileStudent": {
+    "description": "Profile header: the line under a signed-in student's name."
+  },
+  "profileGuestTitle": "You're browsing as a guest",
+  "@profileGuestTitle": {
+    "description": "Profile header for a guest (not signed in)."
+  },
+  "profileGuestBody": "Sign in with the client code from your consultant: your application and documents will be here.",
+  "@profileGuestBody": {
+    "description": "Profile, guest: what signing in with the client code gives."
+  },
+  "profileSectionStudy": "My admission",
+  "@profileSectionStudy": {
+    "description": "Profile section label over Arizam, Hujjatlar and the university choice."
+  },
+  "profileSectionSettings": "Settings",
+  "@profileSectionSettings": {
+    "description": "Profile section label over notifications, language, country and account."
+  },
+  "profileApplicationHint": "Status and next steps",
+  "@profileApplicationHint": {
+    "description": "Profile row under «Arizam»."
+  },
+  "profileDocumentsHint": "What is uploaded and what is missing",
+  "@profileDocumentsHint": {
+    "description": "Profile row under «Hujjatlar»."
+  },
+  "mapScreenTitle": "Universities on the map",
+  "@mapScreenTitle": {
+    "description": "Xarita tab title: every university on the map."
+  },
+  "mapPickHint": "Tap a pin to see the university and walk its campus",
+  "@mapPickHint": {
+    "description": "Xarita tab: the hint before a pin is tapped."
+  },
+  "mapWalkCampus": "Walk the campus in 360°",
+  "@mapWalkCampus": {
+    "description": "Xarita tab: the button that opens the 360° street-level walk around the campus."
+  },
+  "mapOpenUniversity": "University page",
+  "@mapOpenUniversity": {
+    "description": "Xarita tab: the button that opens the university's page."
+  },
+  "vzStepOf": "Step {step} of {total}",
+  "@vzStepOf": {
+    "description": "Visa page: which of the five question groups is open.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "vzStepHint": "Answer honestly: every answer changes your chance right away.",
+  "@vzStepHint": {
+    "description": "Visa page: the line under the step, saying answers move the dial at once."
+  },
+  "vzNextGroup": "Next: {group}",
+  "@vzNextGroup": {
+    "description": "Visa page bottom button: go to the next question group, named.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "vzPrevGroup": "Back",
+  "@vzPrevGroup": {
+    "description": "Visa page: back to the previous question group."
   }
 }

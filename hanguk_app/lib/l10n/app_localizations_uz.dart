@@ -5802,4 +5802,59 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get fdReportFillFirstCta => 'Testni to\'ldirish';
+
+  @override
+  String get fdNavProfile => 'Profil';
+
+  @override
+  String get profileStudent => 'Hanguk talabasi';
+
+  @override
+  String get profileGuestTitle => 'Siz mehmon sifatida kirgansiz';
+
+  @override
+  String get profileGuestBody =>
+      'Konsultantingiz bergan mijoz kodi bilan kiring: arizangiz va hujjatlaringiz shu yerda bo\'ladi.';
+
+  @override
+  String get profileSectionStudy => 'Mening qabulim';
+
+  @override
+  String get profileSectionSettings => 'Sozlamalar';
+
+  @override
+  String get profileApplicationHint => 'Holati va keyingi qadamlar';
+
+  @override
+  String get profileDocumentsHint => 'Nima yuklangan, nima yetishmaydi';
+
+  @override
+  String get mapScreenTitle => 'Universitetlar xaritada';
+
+  @override
+  String get mapPickHint =>
+      'Universitetni ko\'rish va kampusini aylanish uchun belgini bosing';
+
+  @override
+  String get mapWalkCampus => 'Kampusni 360° da aylanish';
+
+  @override
+  String get mapOpenUniversity => 'Universitet sahifasi';
+
+  @override
+  String vzStepOf(int step, int total) {
+    return '$step/$total-qadam';
+  }
+
+  @override
+  String get vzStepHint =>
+      'Rostini belgilang: har bir javob foizni darhol o\'zgartiradi.';
+
+  @override
+  String vzNextGroup(String group) {
+    return 'Keyingisi: $group';
+  }
+
+  @override
+  String get vzPrevGroup => 'Orqaga';
 }

@@ -9,37 +9,46 @@ import '../../../../design_system/seoul_night/widgets/fd_kit.dart';
 import '../../../../design_system/seoul_night/widgets/lucide.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/data/auth_repository.dart' show signedInProvider;
-import '../../../catalog/data/catalog_filters.dart';
-import '../../../catalog/data/catalog_repository.dart';
-import '../../data/chances.dart';
-import '../../data/slots.dart';
 import '../discover_routes.dart';
-import '../filter_board_screen.dart' show boardResults;
 import 'fd_bottom_nav.dart';
 
-/// The home's tabs, by where they sit in the bottom nav (the round button
-/// is the middle one). The guest's home and the client's are the same five.
+/// The home's pages. The bottom nav shows five (owner's notes, 2026-12-10):
+/// Profil | Viza | (round) Universitetlar | Tayyorgarlik | Xarita. Arizam and
+/// Hujjatlar are pages of their own that open from Profil, which stays lit
+/// while they are open. The numbers are the pages' places in the shells'
+/// IndexedStack and in `?tab=` links, so the old ones keep their numbers.
 abstract final class AppTab {
+  /// The round button in the middle of the nav.
   static const int universities = 0;
   static const int prepare = 1;
 
-  /// The round "BAHOLASH" button: the filter board, "Qanday universitet kerak?".
+  /// "Vizam chiqadimi?", the nav's «Viza» tab.
   static const int home = 2;
   static const int application = 3;
   static const int documents = 4;
 
-  static const int count = 5;
+  /// «Profil», the personal cabinet: the student, Arizam, Hujjatlar, settings.
+  static const int profile = 5;
+
+  /// «Xarita»: every university on the map, each campus walkable in 360°.
+  static const int map = 6;
+
+  static const int count = 7;
 
   /// Only a client has these two.
   static bool needsClient(int tab) => tab == application || tab == documents;
+
+  /// The nav tab lit for [tab]: Arizam and Hujjatlar light Profil.
+  static int navTabOf(int tab) => tab == application || tab == documents ? profile : tab;
 }
 
 /// Ticks when the round button is tapped while its page is already open:
 /// the page scrolls back to the top instead of the tap doing nothing.
 final ValueNotifier<int> kAssessTabReselected = ValueNotifier(0);
 
-/// The nav's four tabs, left to right, as [AppTab]s.
-const List<int> _navTabs = [AppTab.universities, AppTab.prepare, AppTab.application, AppTab.documents];
+/// The nav's four tabs, left to right, as [AppTab]s; the round button
+/// (Universitetlar) sits between the second and the third.
+const List<int> _navTabs = [AppTab.profile, AppTab.home, AppTab.prepare, AppTab.map];
 
 /// One tab asked for from a screen over the home ([goOverPushed]). A new
 /// object each time, so the same tab asked for twice still reaches the home.
@@ -190,8 +199,8 @@ Route<Object?>? _topRoute(NavigatorState navigator) {
 }
 
 /// The bottom nav of the home and of the screens pushed over it.
-/// [current] is the lit [AppTab]; pass [AppTab.home] to light only the round
-/// button, or -1 for none.
+/// [current] is the open [AppTab] (Arizam and Hujjatlar light Profil); pass
+/// [AppTab.universities] to light only the round button, or -1 for none.
 class AppNav extends ConsumerWidget {
   const AppNav({super.key, required this.current, this.onLocal, this.onLocked});
 
@@ -207,66 +216,51 @@ class AppNav extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context)!;
-    final signedIn = ref.watch(signedInProvider);
     final items = [
-      FdNavItem(label: l.fdNavUniversities, glyph: LucideIcons.graduationCap),
+      FdNavItem(label: l.fdNavProfile, glyph: LucideIcons.userRound),
+      FdNavItem(label: l.fdVisa, glyph: LucideIcons.plane),
       FdNavItem(label: l.fdNavPrepare, glyph: LucideIcons.target),
-      FdNavItem(label: l.fdNavApplication, glyph: LucideIcons.clipboardList, locked: !signedIn),
-      FdNavItem(label: l.fdNavDocuments, glyph: LucideIcons.fileText, locked: !signedIn),
+      FdNavItem(label: l.fdNavMap, glyph: LucideIcons.map),
     ];
+    final lit = AppTab.navTabOf(current);
     return FdBottomNav(
       items: items,
-      current: _navTabs.indexOf(current),
+      current: _navTabs.indexOf(lit),
       hasCenter: true,
-      onSelect: (i) => openAppTab(context, ref, _navTabs[i], onLocal: onLocal, onLocked: onLocked),
+      onSelect: (i) {
+        final tab = _navTabs[i];
+        // «Viza» tapped on its own open page: back to its top.
+        if (tab == AppTab.home && current == AppTab.home) {
+          kAssessTabReselected.value++;
+          return;
+        }
+        // Profil opens on itself even from Arizam or Hujjatlar.
+        openAppTab(context, ref, tab, onLocal: onLocal, onLocked: tab == AppTab.profile ? null : onLocked);
+      },
     );
   }
 }
 
-/// The round button of [AppNav]: the best chance among the three picked
-/// universities, or "?%", over "BAHOLASH"; it opens the home tab, "Vizam
-/// chiqadimi?" (owner, 2026-10-21). Give it to the Scaffold as its
-/// `floatingActionButton`, with [kFdNavOrbLocation].
+/// The round button of [AppNav]: «Universitetlar», the catalogue (owner's
+/// notes, 2026-12-10: the universities in the middle). Give it to the
+/// Scaffold as its `floatingActionButton`, with [kFdNavOrbLocation].
 class AppNavOrb extends ConsumerWidget {
-  const AppNavOrb({super.key, required this.current, this.onLocal, this.onTap});
+  const AppNavOrb({super.key, required this.current, this.onLocal});
 
   final int current;
   final ValueChanged<int>? onLocal;
 
-  /// In place of opening the home tab (the visa page pushed on its own).
-  final VoidCallback? onTap;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context)!;
-    final book = ref.watch(chanceBookProvider);
-    final all = ref.watch(catalogProvider).value ?? const [];
-    final picked = {for (final id in ref.watch(slotsProvider)) ?id};
-    // The picks' best chance; with none picked yet, the best of what the
-    // filters leave.
-    final pool = picked.isEmpty
-        ? boardResults(ref, all, ref.watch(catalogFilterProvider))
-        : all.where((u) => picked.contains(u.institutionId));
-    final best = bestChance(book, pool);
     return FdNavOrb(
-      value: best == null ? '?%' : '$best%',
-      label: l.fdNavAssess,
-      active: current == AppTab.home,
-      onTap: tracked(
-        'app_nav.nav_assess',
-        onTap ??
-            () {
-              if (current == AppTab.home) {
-                kAssessTabReselected.value++;
-              } else {
-                openAppTab(context, ref, AppTab.home, onLocal: onLocal);
-              }
-            },
-      ),
+      glyph: LucideIcons.graduationCap,
+      label: l.fdNavUniversities,
+      active: current == AppTab.universities,
+      onTap: tracked('app_nav.nav_universities', () => openAppTab(context, ref, AppTab.universities, onLocal: onLocal)),
     );
   }
 }
-
 /// Whether the keyboard is up. The bottom nav and the round button step aside
 /// while it is (owner, 2026-10-28): the button floats just above the
 /// keyboard, so it covered the very line being typed (the third answer of

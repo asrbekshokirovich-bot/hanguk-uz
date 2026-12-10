@@ -3,18 +3,21 @@ import 'package:flutter/material.dart';
 import '../../../core/analytics/app_events.dart';
 import '../../../core/analytics/tracked.dart';
 import '../../../design_system/seoul_night/widgets/fd_kit.dart';
+import '../../account/presentation/profile_screen.dart';
 import '../../discover/presentation/visa_screen.dart';
 import '../../discover/presentation/prepare_screen.dart';
 import '../../discover/presentation/universities_screen.dart';
 import '../../discover/presentation/widgets/app_nav.dart';
 import '../../discover/presentation/widgets/fd_bottom_nav.dart';
+import '../../map/presentation/map_screen.dart';
 import 'client_documents_screen.dart';
 import 'journey_screen.dart';
 
-/// The signed-in student's app (design 15, 15b): the guest's three places —
-/// Universitetlar, Tayyorgarlik and the round button's home — and the two
-/// that are theirs, Ariza and Hujjatlar. It opens on Ariza: the client code
-/// opens "arizangiz holati". A tab is built the first time it is opened.
+/// The signed-in student's app: the nav's Profil, Viza, Universitetlar (the
+/// round button), Tayyorgarlik and Xarita, and the two pages that are the
+/// student's own, Arizam and Hujjatlar, opened from Profil. It opens on
+/// Arizam: the client code opens "arizangiz holati". A page is built the
+/// first time it is opened; back from Arizam or Hujjatlar goes to Profil.
 class ClientShell extends StatefulWidget {
   const ClientShell({super.key, this.tab = tabApplication});
 
@@ -23,6 +26,8 @@ class ClientShell extends StatefulWidget {
   static const int tabHome = AppTab.home;
   static const int tabApplication = AppTab.application;
   static const int tabDocuments = AppTab.documents;
+  static const int tabProfile = AppTab.profile;
+  static const int tabMap = AppTab.map;
 
   final int tab;
 
@@ -75,7 +80,7 @@ class _ClientShellState extends State<ClientShell> {
     if (old.tab != widget.tab) _go(widget.tab.clamp(0, AppTab.count - 1));
   }
 
-  static const _names = ['universities', 'prepare', 'home', 'application', 'documents'];
+  static const _names = ['universities', 'prepare', 'home', 'application', 'documents', 'profile', 'map'];
 
   void _go(int i) => setState(() {
     if (i != _tab) AppEvents.tabChanged(_route, _names[i]);
@@ -90,13 +95,22 @@ class _ClientShellState extends State<ClientShell> {
       AppTab.prepare => const PrepareScreen(signedIn: true),
       AppTab.home => VisaScreen(embedded: true, active: _tab == AppTab.home),
       AppTab.application => JourneyScreen(onBrowse: tracked('client_shell.journey_screen_browse', () => _go(AppTab.universities))),
-      _ => const ClientDocumentsScreen(),
+      AppTab.documents => const ClientDocumentsScreen(),
+      AppTab.profile => ProfileScreen(onOpen: _go),
+      _ => const MapScreen(),
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    // Arizam and Hujjatlar open from Profil: back goes there.
+    final fromProfile = _tab == AppTab.application || _tab == AppTab.documents;
+    return PopScope(
+      canPop: !fromProfile,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && fromProfile) _go(AppTab.profile);
+      },
+      child: Scaffold(
       backgroundColor: Colors.transparent,
       body: FdPage(
         child: IndexedStack(index: _tab, children: [for (var i = 0; i < AppTab.count; i++) _page(i)]),
@@ -105,6 +119,7 @@ class _ClientShellState extends State<ClientShell> {
       bottomNavigationBar: keyboardOpen(context) ? null : AppNav(current: _tab, onLocal: _go),
       floatingActionButton: keyboardOpen(context) ? null : AppNavOrb(current: _tab, onLocal: _go),
       floatingActionButtonLocation: kFdNavOrbLocation,
+      ),
     );
   }
 }

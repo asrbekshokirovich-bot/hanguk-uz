@@ -8,23 +8,33 @@ import '../../../../design_system/seoul_night/widgets/fd_kit.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../catalog/data/catalog_filters.dart';
 
-/// Where each of the board's city groups sits on the map ("Boshqa" is the
-/// rest of the country: shown over Gangwon, as "Gangwon+"). Seoul and
-/// Gyeonggi are drawn a little apart — north of the capital and towards the
-/// west coast — so their bubbles do not cover each other at this scale.
+/// Where each place's bubble sits on the map: near the place itself, nudged
+/// apart where neighbours are close (Seoul, Incheon and Gyeonggi; Sejong and
+/// Daejeon) so the 17 bubbles do not cover each other at the whole-country
+/// zoom. "Boshqa" sits out at sea and shows only when it holds a university.
 const Map<String, (double, double)> kRegionPoints = {
-  CatalogRegion.seoul: (37.85, 127.05),
-  CatalogRegion.gyeonggi: (36.95, 126.35),
-  CatalogRegion.other: (37.70, 128.60),
-  CatalogRegion.daejeon: (36.3504, 127.3845),
-  CatalogRegion.daegu: (36.05, 128.55),
-  CatalogRegion.gwangju: (35.1595, 126.8526),
-  CatalogRegion.busan: (35.05, 129.20),
-  CatalogRegion.jeju: (33.85, 126.25),
+  CatalogRegion.seoul: (37.95, 127.00),
+  CatalogRegion.incheon: (37.50, 126.15),
+  CatalogRegion.gyeonggi: (37.15, 127.40),
+  CatalogRegion.gangwon: (37.80, 128.40),
+  CatalogRegion.chungbuk: (36.90, 128.05),
+  CatalogRegion.chungnam: (36.55, 126.40),
+  CatalogRegion.sejong: (36.55, 127.25),
+  CatalogRegion.daejeon: (35.95, 127.40),
+  CatalogRegion.gyeongbuk: (36.45, 128.90),
+  CatalogRegion.daegu: (35.85, 128.55),
+  CatalogRegion.ulsan: (35.55, 129.35),
+  CatalogRegion.gyeongnam: (35.30, 128.15),
+  CatalogRegion.busan: (34.95, 129.05),
+  CatalogRegion.jeonbuk: (35.80, 126.60),
+  CatalogRegion.gwangju: (35.15, 126.95),
+  CatalogRegion.jeonnam: (34.60, 126.65),
+  CatalogRegion.jeju: (33.60, 126.55),
+  CatalogRegion.other: (33.80, 128.70),
 };
 
 /// "Shahar · xaritadan tanlang" (design 2026-10-21): the app's Kakao map
-/// with a bubble per city group — how many universities the other choices
+/// with a bubble per province (all 17 since the owner's notes of 2026-12-10) — how many universities the other choices
 /// leave there — tapped to pick or drop it, picked ones lime. The map stays
 /// still (no pan or zoom) so the board scrolls over it.
 ///
@@ -36,7 +46,7 @@ class RegionMap extends StatefulWidget {
     required this.selected,
     required this.labels,
     required this.onToggle,
-    this.height = 300,
+    this.height = 380,
   });
 
   final Map<String, int> counts;
@@ -136,6 +146,7 @@ class _RegionMapState extends State<RegionMap> {
                   runSpacing: 6,
                   children: [
                     for (final r in kRegionPoints.keys)
+                      if (r != CatalogRegion.other || (widget.counts[r] ?? 0) > 0)
                       IntrinsicWidth(
                         child: HardChoice(
                           label: '${widget.labels(r)} · ${widget.counts[r] ?? 0}',
@@ -180,17 +191,18 @@ String get regionMapHtml {
   .rg { display: flex; flex-direction: column; align-items: center; font-family: Inter, -apple-system, Roboto, sans-serif; cursor: pointer; }
   .rg b {
     display: flex; align-items: center; justify-content: center;
-    width: 26px; height: 26px; border-radius: 50%;
+    width: 23px; height: 23px; border-radius: 50%;
     background: #FFFFFF; color: #0A1A34; border: 1.5px solid #0A1A34;
-    box-shadow: 2px 2px 0 #0A1A34; font-size: 13px; font-weight: 800;
+    box-shadow: 2px 2px 0 #0A1A34; font-size: 11px; font-weight: 800;
   }
   .rg span {
-    margin-top: 3px; padding: 1px 6px; border-radius: 6px;
-    background: rgba(255,255,255,0.9); color: #0A1A34; font-size: 10px; font-weight: 700; white-space: nowrap;
+    margin-top: 2px; padding: 0 5px; border-radius: 6px;
+    background: rgba(255,255,255,0.9); color: #0A1A34; font-size: 9px; font-weight: 700; white-space: nowrap;
   }
   .rg.on b, .rg.on span { background: #CCFF00; }
   .rg.on b { box-shadow: 0 0 12px rgba(204,255,0,0.7), 2px 2px 0 #0A1A34; }
   .rg.none b { opacity: 0.5; box-shadow: none; }
+  .rg.hide { display: none; }
   .lf { transform: translate(-50%, -50%); width: 96px; }
 </style>
 </head>
@@ -217,6 +229,7 @@ String get regionMapHtml {
   function paint(el, r) {
     el.classList.toggle('on', !!r.on);
     el.classList.toggle('none', r.n === 0);
+    el.classList.toggle('hide', r.id === 'Boshqa' && r.n === 0);
     el.querySelector('b').textContent = r.n;
     el.querySelector('span').textContent = r.label;
   }

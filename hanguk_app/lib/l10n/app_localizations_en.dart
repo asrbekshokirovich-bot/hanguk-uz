@@ -5814,4 +5814,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fdReportFillFirstCta => 'Fill in the test';
+
+  @override
+  String get fdNavProfile => 'Profile';
+
+  @override
+  String get profileStudent => 'Hanguk student';
+
+  @override
+  String get profileGuestTitle => 'You\'re browsing as a guest';
+
+  @override
+  String get profileGuestBody =>
+      'Sign in with the client code from your consultant: your application and documents will be here.';
+
+  @override
+  String get profileSectionStudy => 'My admission';
+
+  @override
+  String get profileSectionSettings => 'Settings';
+
+  @override
+  String get profileApplicationHint => 'Status and next steps';
+
+  @override
+  String get profileDocumentsHint => 'What is uploaded and what is missing';
+
+  @override
+  String get mapScreenTitle => 'Universities on the map';
+
+  @override
+  String get mapPickHint =>
+      'Tap a pin to see the university and walk its campus';
+
+  @override
+  String get mapWalkCampus => 'Walk the campus in 360°';
+
+  @override
+  String get mapOpenUniversity => 'University page';
+
+  @override
+  String vzStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get vzStepHint =>
+      'Answer honestly: every answer changes your chance right away.';
+
+  @override
+  String vzNextGroup(String group) {
+    return 'Next: $group';
+  }
+
+  @override
+  String get vzPrevGroup => 'Back';
 }

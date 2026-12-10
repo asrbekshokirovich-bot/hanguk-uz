@@ -5826,4 +5826,58 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fdReportFillFirstCta => 'Пройти тест';
+
+  @override
+  String get fdNavProfile => 'Профиль';
+
+  @override
+  String get profileStudent => 'Студент Hanguk';
+
+  @override
+  String get profileGuestTitle => 'Вы вошли как гость';
+
+  @override
+  String get profileGuestBody =>
+      'Войдите с кодом клиента от консультанта: здесь будут ваша заявка и документы.';
+
+  @override
+  String get profileSectionStudy => 'Моё поступление';
+
+  @override
+  String get profileSectionSettings => 'Настройки';
+
+  @override
+  String get profileApplicationHint => 'Статус и следующие шаги';
+
+  @override
+  String get profileDocumentsHint => 'Что загружено и чего не хватает';
+
+  @override
+  String get mapScreenTitle => 'Университеты на карте';
+
+  @override
+  String get mapPickHint =>
+      'Нажмите на метку, чтобы увидеть университет и пройтись по кампусу';
+
+  @override
+  String get mapWalkCampus => 'Прогулка по кампусу 360°';
+
+  @override
+  String get mapOpenUniversity => 'Страница университета';
+
+  @override
+  String vzStepOf(int step, int total) {
+    return 'Шаг $step из $total';
+  }
+
+  @override
+  String get vzStepHint => 'Отвечайте честно: каждый ответ сразу меняет шанс.';
+
+  @override
+  String vzNextGroup(String group) {
+    return 'Далее: $group';
+  }
+
+  @override
+  String get vzPrevGroup => 'Назад';
 }

@@ -1716,5 +1716,21 @@
   "leadKgConsent": "Жеке маалыматтарымдын (аты-жөнү, телефон, жооптор) кеңеш үчүн Hanguk Consulting'ке жөнөтүлүшүнө жана Корея Республикасындагы серверде сакталышына макулмун.",
   "fdReportFillFirst": "Адегенде тестти толтуруңуз.",
   "fdReportFillFirstBody": "Кабыл алуу жана виза мүмкүнчүлүгү жоопторуңуз боюнча эсептелет: жаш, аттестат, тил деңгээли, банк.",
-  "fdReportFillFirstCta": "Тестти толтуруу"
+  "fdReportFillFirstCta": "Тестти толтуруу",
+  "fdNavProfile": "Профиль",
+  "profileStudent": "Hanguk студенти",
+  "profileGuestTitle": "Сиз конок катары кирдиңиз",
+  "profileGuestBody": "Консультанттан алган кардар коду менен кириңиз: арызыңыз жана документтериңиз ушул жерде болот.",
+  "profileSectionStudy": "Менин кабыл алынуум",
+  "profileSectionSettings": "Жөндөөлөр",
+  "profileApplicationHint": "Абалы жана кийинки кадамдар",
+  "profileDocumentsHint": "Эмне жүктөлдү, эмне жетишпейт",
+  "mapScreenTitle": "Университеттер картада",
+  "mapPickHint": "Университетти көрүү жана кампусун кыдыруу үчүн белгини басыңыз",
+  "mapWalkCampus": "Кампусту 360° кыдыруу",
+  "mapOpenUniversity": "Университеттин барагы",
+  "vzStepOf": "{step}/{total}-кадам",
+  "vzStepHint": "Чынын белгилеңиз: ар бир жооп пайызды дароо өзгөртөт.",
+  "vzNextGroup": "Кийинкиси: {group}",
+  "vzPrevGroup": "Артка"
 }
