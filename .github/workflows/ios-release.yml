@@ -81,7 +81,9 @@ env:
 
 jobs:
   release:
-    runs-on: macos-15
+    # App Store Connect takes only builds made with the iOS 26 SDK (Xcode 26)
+    # or later (409 «SDK version issue», 2026-11-26, on HanPyol).
+    runs-on: macos-26
     timeout-minutes: 90
     defaults:
       run:
@@ -90,24 +92,42 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Xcode 26 or later
+        run: |
+          set -euo pipefail
+          latest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -E 'Xcode_(2[6-9]|[3-9][0-9])' | sort -V | tail -1 || true)
+          if [ -n "$latest" ]; then sudo xcode-select -s "$latest/Contents/Developer"; fi
+          # Read the whole output once: `| head -1` closes the pipe early and
+          # xcodebuild (Xcode 26.6) crashes on the broken pipe.
+          version=$(xcodebuild -version)
+          echo "$version"
+          major=$(printf '%s\n' "$version" | sed -nE '1s/Xcode ([0-9]+).*/\1/p')
+          if [ "$major" -lt 26 ]; then
+            echo "::error::Xcode $major found; App Store Connect needs Xcode 26 or later."
+            exit 1
+          fi
+
       - name: Refuse to run without the credentials
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          DEMO_MAGIC_CODE: ${{ secrets.DEMO_MAGIC_CODE }}
           IOS_DIST_CERT_P12: ${{ secrets.IOS_DIST_CERT_P12 }}
-          IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
+          IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
         run: |
           set -euo pipefail
           # Failing here costs ten seconds. Failing at the upload step costs
           # forty minutes of a 10x-priced runner and reads like a mystery.
+          # IOS_PROVISIONING_PROFILE and DEMO_MAGIC_CODE are optional: the
+          # profile is made (or reused) through the App Store Connect API when
+          # the secret is absent, as HanPyol's release does, and without a
+          # demo code App Store Connect keeps the review sign-in it has.
           missing=""
-          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 DEMO_MAGIC_CODE; do
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
             [ -n "${!v:-}" ] || missing="$missing $v"
           done
           if [ "${{ inputs.lane }}" = "release" ]; then
-            for v in IOS_DIST_CERT_P12 IOS_PROVISIONING_PROFILE; do
+            for v in IOS_DIST_CERT_P12 IOS_DIST_CERT_PASSWORD; do
               [ -n "${!v:-}" ] || missing="$missing $v"
             done
           fi
@@ -157,6 +177,10 @@ jobs:
           IOS_DIST_CERT_P12: ${{ secrets.IOS_DIST_CERT_P12 }}
           IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
           IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
+          # For making the profile when IOS_PROVISIONING_PROFILE is absent.
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           set -euo pipefail
           KEYCHAIN="$RUNNER_TEMP/ios-release.keychain-db"
@@ -176,7 +200,18 @@ jobs:
 
           PROFILES="$HOME/Library/MobileDevice/Provisioning Profiles"
           mkdir -p "$PROFILES"
-          echo "$IOS_PROVISIONING_PROFILE" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
+          if [ -n "${IOS_PROVISIONING_PROFILE:-}" ]; then
+            echo "$IOS_PROVISIONING_PROFILE" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
+          else
+            # No profile secret: make (or reuse) one for $BUNDLE_ID with the
+            # distribution certificate above, through the App Store Connect API.
+            python3 -m venv "$RUNNER_TEMP/venv"
+            "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography requests
+            "$RUNNER_TEMP/venv/bin/python" "$GITHUB_WORKSPACE/hanguk_ish/tool/ios_signing.py" \
+              --bundle-id "$BUNDLE_ID" --name "Hanguk" \
+              --profile-name "Hanguk AppStore CI" \
+              --profile-out "$RUNNER_TEMP/profile.mobileprovision"
+          fi
           UUID="$(security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" \
                   | plutil -extract UUID raw -)"
           cp "$RUNNER_TEMP/profile.mobileprovision" "$PROFILES/$UUID.mobileprovision"

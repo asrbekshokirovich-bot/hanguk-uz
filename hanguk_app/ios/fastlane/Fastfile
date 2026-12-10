@@ -144,10 +144,14 @@ platform :ios do
     # The demo code never lives in this repository — it is a working
     # credential for a real account. deliver reads it from these two files, so
     # the caller writes them from a secret and deletes them afterwards.
+    # Without it the review sign-in already in App Store Connect stays as it is.
     demo = ENV["DEMO_MAGIC_CODE"]
-    UI.user_error!("DEMO_MAGIC_CODE is not set — App Review needs it.") if demo.to_s.strip.empty?
-    File.write("metadata/review_information/demo_user.txt",     demo)
-    File.write("metadata/review_information/demo_password.txt", demo)
+    if demo.to_s.strip.empty?
+      UI.important("DEMO_MAGIC_CODE is not set: keeping the review sign-in App Store Connect has.")
+    else
+      File.write("metadata/review_information/demo_user.txt",     demo)
+      File.write("metadata/review_information/demo_password.txt", demo)
+    end
 
     begin
       upload_to_app_store(
