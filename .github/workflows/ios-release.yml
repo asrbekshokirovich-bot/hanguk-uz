@@ -247,6 +247,13 @@ jobs:
           </dict></plist>
           PLIST
           plutil -lint "$RUNNER_TEMP/ExportOptions.plist"
+          # Manual signing of the Runner target with this team and profile:
+          # left automatic, `flutter build ipa` looks for a development
+          # certificate the runner does not have ("No valid code signing
+          # certificates were found", 2026-12-10). As HanPyol's release does.
+          sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;/PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID; DEVELOPMENT_TEAM = $TEAM; CODE_SIGN_STYLE = Manual; CODE_SIGN_IDENTITY = \"Apple Distribution\"; PROVISIONING_PROFILE_SPECIFIER = \"$NAME\";/" \
+            ios/Runner.xcodeproj/project.pbxproj
+          grep -c "PROVISIONING_PROFILE_SPECIFIER = \"$NAME\"" ios/Runner.xcodeproj/project.pbxproj
 
       # ── Build ───────────────────────────────────────────────────────────
       - name: Build the IPA
@@ -292,7 +299,13 @@ jobs:
           # Apple's API returns 429 during busy periods; deliver retries rather
           # than failing a forty-minute job on a transient throttle.
           SPACESHIP_TIMEOUT: "120"
-        run: bundle exec fastlane ${{ inputs.lane }}
+        run: |
+          set -euo pipefail
+          # Secrets set from Windows PowerShell can carry a BOM or a line break.
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 DEMO_MAGIC_CODE; do
+            export "$v=$(printf '%s' "${!v:-}" | python3 -c 'import sys; sys.stdout.write(sys.stdin.read().replace("\ufeff", "").strip())')"
+          done
+          bundle exec fastlane ${{ inputs.lane }}
 
       - name: Keep the IPA for the record
         if: inputs.lane == 'release'
