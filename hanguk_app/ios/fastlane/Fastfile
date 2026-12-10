@@ -33,8 +33,16 @@
 default_platform(:ios)
 
 APP_ID       = "com.hanguk.app"
-IPA_PATH     = "../build/ios/ipa/hanguk_app.ipa"
-APP_PLIST    = "../build/ios/iphoneos/Runner.app/Info.plist"
+IPA_PATH     = File.expand_path("../../build/ios/ipa/hanguk_app.ipa", __dir__)
+# `flutter build ipa` leaves the app inside the archive; a plain
+# `flutter build ios` leaves it under iphoneos/. Whichever exists. Absolute,
+# from this file's folder (hanguk_app/ios/fastlane): fastlane changes the
+# working directory between loading this file and running a lane.
+FLUTTER_BUILD = File.expand_path("../../build/ios", __dir__)
+APP_PLIST    = [
+  "#{FLUTTER_BUILD}/archive/Runner.xcarchive/Products/Applications/Runner.app/Info.plist",
+  "#{FLUTTER_BUILD}/iphoneos/Runner.app/Info.plist",
+].find { |p| File.exist?(p) } || "#{FLUTTER_BUILD}/archive/Runner.xcarchive/Products/Applications/Runner.app/Info.plist"
 
 platform :ios do
 
@@ -118,13 +126,16 @@ platform :ios do
   # language codes (`en`), the App Store speaks its own (`en-US`). A locale with
   # no captures is left empty on purpose — App Store Connect falls back to the
   # primary language, which beats shipping a stale set.
-  CAPTURES  = "../store/listings/screenshots/captured/iphone-6.9"
+  # Absolute, from this file's folder: lanes run with ios/fastlane as the
+  # working directory, where "../store" is ios/store (found 0, 2026-12-10).
+  CAPTURES  = File.expand_path("../../store/listings/screenshots/captured/iphone-6.9", __dir__)
+  SHOTS     = File.expand_path("screenshots", __dir__)
   LOCALE_MAP = { "en" => "en-US", "ko" => "ko", "ru" => "ru" }
 
   private_lane :assemble_screenshots do
     LOCALE_MAP.each do |app_locale, store_locale|
       src = File.join(CAPTURES, app_locale)
-      dst = File.join("screenshots", store_locale)
+      dst = File.join(SHOTS, store_locale)
       FileUtils.rm_rf(dst)
       FileUtils.mkdir_p(dst)
       pngs = Dir.glob(File.join(src, "*.png")).sort
@@ -132,7 +143,7 @@ platform :ios do
       UI.message("#{store_locale}: #{pngs.length} screenshot(s)")
     end
 
-    if Dir.glob("screenshots/en-US/*.png").empty?
+    if Dir.glob(File.join(SHOTS, "en-US", "*.png")).empty?
       UI.user_error!("No en-US screenshots. The App Store requires at least one, " \
                      "and overwrite_screenshots would delete the live set.")
     end
@@ -144,10 +155,14 @@ platform :ios do
     # The demo code never lives in this repository — it is a working
     # credential for a real account. deliver reads it from these two files, so
     # the caller writes them from a secret and deletes them afterwards.
+    # Without it the review sign-in already in App Store Connect stays as it is.
     demo = ENV["DEMO_MAGIC_CODE"]
-    UI.user_error!("DEMO_MAGIC_CODE is not set — App Review needs it.") if demo.to_s.strip.empty?
-    File.write("metadata/review_information/demo_user.txt",     demo)
-    File.write("metadata/review_information/demo_password.txt", demo)
+    if demo.to_s.strip.empty?
+      UI.important("DEMO_MAGIC_CODE is not set: keeping the review sign-in App Store Connect has.")
+    else
+      File.write(File.expand_path("metadata/review_information/demo_user.txt", __dir__),     demo)
+      File.write(File.expand_path("metadata/review_information/demo_password.txt", __dir__), demo)
+    end
 
     begin
       upload_to_app_store(
@@ -155,6 +170,8 @@ platform :ios do
         app_identifier: APP_ID,
         ipa: options[:skip_binary_upload] ? nil : IPA_PATH,
         skip_binary_upload: options[:skip_binary_upload],
+        screenshots_path: SHOTS,
+        metadata_path: File.expand_path("metadata", __dir__),
 
         # The four rejections this file exists to prevent:
         #
@@ -184,8 +201,8 @@ platform :ios do
       )
     ensure
       # Never leave a live credential on disk, whatever happened above.
-      File.delete("metadata/review_information/demo_user.txt")     rescue nil
-      File.delete("metadata/review_information/demo_password.txt") rescue nil
+      File.delete(File.expand_path("metadata/review_information/demo_user.txt", __dir__))     rescue nil
+      File.delete(File.expand_path("metadata/review_information/demo_password.txt", __dir__)) rescue nil
     end
   end
 end
