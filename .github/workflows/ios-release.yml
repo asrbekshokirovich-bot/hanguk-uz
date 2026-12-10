@@ -183,6 +183,11 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           set -euo pipefail
+          # Secrets set from Windows PowerShell can carry a BOM or a line break
+          # ("base64: error decoding base64 input stream", 2026-12-10).
+          for v in IOS_DIST_CERT_P12 IOS_DIST_CERT_PASSWORD IOS_PROVISIONING_PROFILE; do
+            export "$v=$(printf '%s' "${!v:-}" | python3 -c 'import sys; sys.stdout.write(sys.stdin.read().replace("\ufeff", "").strip())')"
+          done
           KEYCHAIN="$RUNNER_TEMP/ios-release.keychain-db"
           PASS="$(uuidgen)"
 
