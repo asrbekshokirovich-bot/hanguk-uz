@@ -24,8 +24,8 @@ void main() {
     const id = '0b4c2f3e-1d2a-4c5b-8e9f-0a1b2c3d4e5f';
     expect(notificationRoute({'type': 'guest_deadline', 'institution_id': id}), '/university/$id');
     expect(notificationRoute({'type': 'guideline_new', 'institution_id': id}), '/university/$id');
-    expect(notificationRoute({'type': 'guest_deadline'}), kDiscoverPath);
-    expect(notificationRoute({'type': 'guest_deadline', 'institution_id': '../x'}), kDiscoverPath);
+    expect(notificationRoute({'type': 'guest_deadline'}), discoverTabPath(AppTab.universities));
+    expect(notificationRoute({'type': 'guest_deadline', 'institution_id': '../x'}), discoverTabPath(AppTab.universities));
   });
 
   test('push events carry the kind and the university', () {

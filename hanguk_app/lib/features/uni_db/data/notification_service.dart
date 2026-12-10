@@ -183,7 +183,11 @@ String? notificationRoute(Map<String, dynamic> data) {
   // they saved, or that university's new guideline, opens its page.
   if (type == 'guest_deadline' || type == 'guideline_new') {
     final id = data['institution_id'];
-    return id is String && RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(id) ? '/university/$id' : kDiscoverPath;
+    return id is String && RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(id)
+        ? '/university/$id'
+        // The universities list, not the guest home: that opens on the visa
+        // check, which has nothing to do with a deadline.
+        : discoverTabPath(AppTab.universities);
   }
   return null;
 }

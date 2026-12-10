@@ -79,6 +79,13 @@ class FilterScreen extends ConsumerWidget {
                 ),
                 const SizedBox(width: 10),
                 Text(l.fltTitle, style: fdText(18, FontWeight.w800, FdColors.onPage, letterSpacing: -0.36)),
+                const Spacer(),
+                // Every choice back to none at once (owner's notes, 2026-12-10:
+                // "Filtrni olib tashlash tugmasi"); grey while nothing is chosen.
+                link(
+                  l.catalogFilterClear,
+                  tracked('filter.clear', f.activeCount == 0 ? null : () => set(f.cleared())),
+                ),
               ],
             ),
           ),

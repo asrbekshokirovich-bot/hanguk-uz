@@ -474,6 +474,11 @@ String? resolveAppRedirect({
       path.startsWith('/guest') ||
       path.startsWith('/walkaround') ||
       path.startsWith('/university/') ||
+      // The bell on a guest's Universitetlar page opens this list (and its
+      // deadline-reminder switch). Left out, the redirect sent the guest to
+      // the guest home, which opens on the visa check (owner's notes,
+      // 2026-12-10). It reads only the phone's own pushes for a guest.
+      path == '/notifications' ||
       path == kAssessmentPath ||
       path.startsWith('$kAssessmentPath/');
 
