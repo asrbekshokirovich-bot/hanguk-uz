@@ -149,8 +149,10 @@ subprojects {
 // dropped support for 1.6 entirely:
 //   e: Language version 1.6 is no longer supported; please, use version
 //      1.8 or greater.
-// We bump every subproject's Kotlin language and api version floor to 1.9
-// so legacy plugins compile under modern Kotlin. The setting is additive —
+// We bump every subproject's Kotlin language and api version floor to 2.0
+// so legacy plugins compile under modern Kotlin. (It was 1.9 until
+// 2026-12-10: the toolchain CI picks up with Flutter 3.50 rejects
+// KotlinVersion.KOTLIN_1_9 outright — "Using 'KOTLIN_1_9' is an error".) The setting is additive —
 // plugins that already specify 1.9+ are unaffected; plugins that specify
 // 1.6/1.7 get bumped.
 //
@@ -167,8 +169,8 @@ subprojects {
         org.jetbrains.kotlin.gradle.tasks.KotlinCompile::class.java
     ).configureEach {
         compilerOptions {
-            languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_1_9)
-            apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_1_9)
+            languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
+            apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
         }
     }
 }
