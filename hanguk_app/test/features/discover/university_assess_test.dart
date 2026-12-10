@@ -66,6 +66,9 @@ Future<AppLocalizations> _pump(WidgetTester t, Widget home, {AdmissionTests? tes
     ),
   );
   await t.pump(const Duration(milliseconds: 300));
+  // The test scores arrive a frame after the catalogue: the round button used
+  // to watch the same providers and so drew that frame for us.
+  await t.pump();
   return AppLocalizations.delegate.load(const Locale('uz'));
 }
 

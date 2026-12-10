@@ -216,7 +216,7 @@ class _Row extends StatelessWidget {
       label: title,
       excludeSemantics: true,
       child: GestureDetector(
-        onTap: onTap,
+        onTap: tracked('profile.row', onTap),
         behavior: HitTestBehavior.opaque,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
