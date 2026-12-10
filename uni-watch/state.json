@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-09T16:36:19+00:00",
+ "last_run": "2026-12-10T18:07:20+00:00",
  "seen": {
   "http://enter.konkuk.ac.kr/submenu.do?menuurl=k8b%2fCUaWlntKYwhT%2fh%2bKUA%3d%3d&": [],
   "https://adm-u.postech.ac.kr/": [
@@ -102,6 +102,7 @@
   "https://admission.hallym.ac.kr/": [],
   "https://admission.inha.ac.kr/cms/FR_CON/index.do?MENU_ID=170": [],
   "https://admission.inu.ac.kr/main.do": [
+   "d36ff7e640930257",
    "231bbfae92e063e2",
    "2cd4333034267c52",
    "1333b878ef9ada7c",
@@ -203,6 +204,7 @@
   "https://admission.snue.ac.kr/": [],
   "https://admission.sookmyung.ac.kr/": [],
   "https://admission.ssu.ac.kr/": [
+   "09b1695ec69a79d2",
    "56a4b69ce7e532b1",
    "88145129c7de6b2e",
    "975d22d1e674dd3a",
@@ -251,6 +253,8 @@
   "https://admission.uos.ac.kr/": [],
   "https://admission.yonsei.ac.kr/": [],
   "https://admissions.handong.edu/": [
+   "0e446e2ea70971a2",
+   "4b79e8f9efd372ce",
    "3985711fa2afeee2",
    "c4ad041a5186bf7b",
    "310ed08ccc08f60c",
@@ -724,6 +728,12 @@
    "5baba6ec78cc9321"
   ],
   "https://iphak.gwangju.ac.kr/": [
+   "e0889e713cd4a224",
+   "9f88c2ee72f2a703",
+   "7fd7d1453ac21620",
+   "0ccf014ed730a797",
+   "2c6c5f637028b62a",
+   "abe1661a4cac41f9",
    "b70b854f179d3d34",
    "2d12084cd0478ba1",
    "f21b23596a076972",
@@ -1404,6 +1414,8 @@
   ],
   "https://www.cnsu.ac.kr/": [],
   "https://www.cnue.ac.kr/": [
+   "1d69bcd0c4a2f997",
+   "f3d64c130ee6588d",
    "9a5f28f0b8c5e969",
    "277febe48f2753e3",
    "7203cb44d6313aff",
@@ -1427,6 +1439,11 @@
    "7c8073451a0ff839",
    "930ac6e312f22f46"
   ],
+  "https://www.daeshin.ac.kr/html/02_admission/01_4.php": [
+   "e3caa53d496cec22",
+   "0fc8d791e5b9ac45",
+   "d8509a7bdedcadf1"
+  ],
   "https://www.daewon.ac.kr/mbs/ipsi/": [
    "b6928cb84b4ddec9"
   ],
@@ -1437,6 +1454,10 @@
   ],
   "https://www.dgist.ac.kr/gadm/": [],
   "https://www.dist.ac.kr/": [
+   "aa105d2419bb24a7",
+   "951c5cab50258a27",
+   "5d6dff3191541e00",
+   "08f34d0204469748",
    "2ac6fcbcae42180f",
    "828e3902212a323a",
    "8da32baced4ca786",
