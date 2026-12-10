@@ -10396,6 +10396,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fill in the test'**
   String get fdReportFillFirstCta;
+
   /// Bottom nav tab: the personal cabinet (student, Arizam, Hujjatlar, settings).
   ///
   /// In en, this message translates to:
@@ -10411,7 +10412,7 @@ abstract class AppLocalizations {
   /// Profile header for a guest (not signed in).
   ///
   /// In en, this message translates to:
-  /// **'You're browsing as a guest'**
+  /// **'You\'re browsing as a guest'**
   String get profileGuestTitle;
 
   /// Profile, guest: what signing in with the client code gives.
@@ -10491,7 +10492,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get vzPrevGroup;
-
 }
 
 class _AppLocalizationsDelegate
