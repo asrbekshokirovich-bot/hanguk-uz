@@ -132,6 +132,36 @@ platform :ios do
   SHOTS     = File.expand_path("screenshots", __dir__)
   LOCALE_MAP = { "en" => "en-US", "ko" => "ko", "ru" => "ru" }
 
+  desc "Submit the version for App Review, with the build already uploaded"
+  # The build, listing and screenshots are already in App Store Connect (the
+  # release lane). This only picks the build, answers the submission
+  # questions, and presses «Submit for Review». After approval Apple releases
+  # it at once (automatic_release).
+  lane :submit do
+    build = ENV["SUBMIT_BUILD_NUMBER"].to_s.strip
+    UI.user_error!("SUBMIT_BUILD_NUMBER is not set.") if build.empty?
+    upload_to_app_store(
+      api_key: api_key,
+      app_identifier: APP_ID,
+      app_version: ENV["SUBMIT_VERSION"].to_s.strip.empty? ? nil : ENV["SUBMIT_VERSION"].strip,
+      build_number: build,
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_screenshots: true,
+      submit_for_review: true,
+      automatic_release: true,
+      force: true,
+      run_precheck_before_submit: false,
+      precheck_include_in_app_purchases: false,
+      submission_information: {
+        # HTTPS through the platform only: exempt encryption.
+        export_compliance_uses_encryption: false,
+        add_id_info_uses_idfa: false,
+      },
+    )
+    UI.success("Build #{build} is submitted for App Review.")
+  end
+
   private_lane :assemble_screenshots do
     LOCALE_MAP.each do |app_locale, store_locale|
       src = File.join(CAPTURES, app_locale)
