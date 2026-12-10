@@ -32,6 +32,7 @@ import 'package:hanguk_app/features/discover/presentation/widgets/app_nav.dart';
 import 'package:hanguk_app/features/discover/presentation/widgets/fd_bottom_nav.dart';
 import 'package:hanguk_app/features/documents/data/documents_repository.dart';
 import 'package:hanguk_app/features/documents/domain/document.dart';
+import 'package:hanguk_app/features/map/data/map_repository.dart';
 import 'package:hanguk_app/features/university_choices/data/university_choices_repository.dart';
 import 'package:hanguk_app/l10n/app_localizations.dart';
 
@@ -64,6 +65,7 @@ Future<AppLocalizations> _pump(WidgetTester t, GoRouter router, {required bool s
         signedInProvider.overrideWithValue(signedIn),
         prepareProgressProvider.overrideWith((ref) async => null),
         guestAiUsageProvider.overrideWith((ref) async => null),
+        universitiesProvider.overrideWith((ref) async => const []),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -119,7 +121,7 @@ void main() {
   });
 
   group('student (ClientShell, the app\'s own / route)', () {
-    testWidgets('«Arizam» from a screen pushed over Tayyorgarlik closes it and opens Arizam', (t) async {
+    testWidgets('«Profil» from a screen pushed over Tayyorgarlik closes it and opens Profil', (t) async {
       final router = GoRouter(initialLocation: '/', routes: [$homeRoute]);
       addTearDown(router.dispose);
       final l = await _pump(t, router, signedIn: true);
@@ -129,34 +131,45 @@ void main() {
       expect(_shellTab(t, ClientShell), AppTab.prepare);
 
       await _pushOverHome(t, find.byType(ClientShell));
-      await _tapNav(t, find.byType(NavScaffold), l.fdNavApplication);
+      await _tapNav(t, find.byType(NavScaffold), l.fdNavProfile);
 
       expect(find.text(_pushedText), findsNothing, reason: 'the pushed screen closed');
-      expect(
-        _shellTab(t, ClientShell),
-        AppTab.application,
-        reason:
-            'the student tapped Arizam; the URL went "/" -> "${router.routeInformationProvider.value.uri}", '
-            'both tab ${AppTab.application}: the shell must open it though the URL\'s tab did not change',
-      );
+      expect(_shellTab(t, ClientShell), AppTab.profile);
     });
 
-    testWidgets('«Hujjatlar» (a tab not already in the URL) opens too', (t) async {
+    testWidgets('Profil opens Arizam and Hujjatlar; Profil stays lit, back returns to Profil', (t) async {
+      final router = GoRouter(initialLocation: '/?tab=${AppTab.profile}', routes: [$homeRoute]);
+      addTearDown(router.dispose);
+      final l = await _pump(t, router, signedIn: true);
+      expect(_shellTab(t, ClientShell), AppTab.profile);
+
+      await t.tap(find.bySemanticsLabel(l.fdNavDocuments));
+      await _settle(t);
+      expect(_shellTab(t, ClientShell), AppTab.documents);
+      final nav = t.widget<FdBottomNav>(find.descendant(of: find.byType(ClientShell), matching: find.byType(FdBottomNav)));
+      expect(nav.items[nav.current].label, l.fdNavProfile, reason: 'Hujjatlar is part of Profil');
+
+      await t.binding.handlePopRoute();
+      await _settle(t);
+      expect(_shellTab(t, ClientShell), AppTab.profile);
+    });
+
+    testWidgets('«Xarita» (a tab not already in the URL) opens too', (t) async {
       final router = GoRouter(initialLocation: '/', routes: [$homeRoute]);
       addTearDown(router.dispose);
       final l = await _pump(t, router, signedIn: true);
       await _tapNav(t, find.byType(ClientShell), l.fdNavPrepare);
       await _pushOverHome(t, find.byType(ClientShell));
-      await _tapNav(t, find.byType(NavScaffold), l.fdNavDocuments);
+      await _tapNav(t, find.byType(NavScaffold), l.fdNavMap);
       expect(find.text(_pushedText), findsNothing);
-      expect(_shellTab(t, ClientShell), AppTab.documents);
+      expect(_shellTab(t, ClientShell), AppTab.map);
     });
 
-    testWidgets('the round button from a pushed screen, the URL already on its tab, opens its page', (t) async {
-      final router = GoRouter(initialLocation: '/?tab=${AppTab.home}', routes: [$homeRoute]);
+    testWidgets('the round button from a pushed screen, the URL already on its tab, opens Universitetlar', (t) async {
+      final router = GoRouter(initialLocation: '/?tab=${AppTab.universities}', routes: [$homeRoute]);
       addTearDown(router.dispose);
       final l = await _pump(t, router, signedIn: true);
-      expect(_shellTab(t, ClientShell), AppTab.home);
+      expect(_shellTab(t, ClientShell), AppTab.universities);
 
       await _tapNav(t, find.byType(ClientShell), l.fdNavPrepare);
       await _pushOverHome(t, find.byType(ClientShell));
@@ -166,18 +179,18 @@ void main() {
       expect(find.text(_pushedText), findsNothing);
       expect(
         _shellTab(t, ClientShell),
-        AppTab.home,
-        reason: 'URL "/?tab=${AppTab.home}" -> "${router.routeInformationProvider.value.uri}"',
+        AppTab.universities,
+        reason: 'URL "/?tab=${AppTab.universities}" -> "${router.routeInformationProvider.value.uri}"',
       );
     });
   });
 
   group('guest (DiscoverShell, the app\'s own /guest route)', () {
-    testWidgets('the round button from a screen pushed over Tayyorgarlik opens the round button\'s page', (t) async {
+    testWidgets('the round button from a screen pushed over Tayyorgarlik opens Universitetlar', (t) async {
       final router = GoRouter(initialLocation: kDiscoverPath, routes: [guestHomeRoute()]);
       addTearDown(router.dispose);
       final l = await _pump(t, router, signedIn: false);
-      expect(_shellTab(t, DiscoverShell), AppTab.home, reason: 'a guest opens on the round button\'s page');
+      expect(_shellTab(t, DiscoverShell), AppTab.universities, reason: 'a guest opens on Universitetlar');
 
       await _tapNav(t, find.byType(DiscoverShell), l.fdNavPrepare);
       expect(_shellTab(t, DiscoverShell), AppTab.prepare);
@@ -189,45 +202,51 @@ void main() {
       expect(find.text(_pushedText), findsNothing, reason: 'the pushed screen closed');
       expect(
         _shellTab(t, DiscoverShell),
-        AppTab.home,
-        reason: 'URL "/guest" -> "${router.routeInformationProvider.value.uri}": both are tab ${AppTab.home}',
+        AppTab.universities,
+        reason: 'URL "/guest" -> "${router.routeInformationProvider.value.uri}": both are tab ${AppTab.universities}',
       );
     });
 
-    testWidgets('«Universitetlar» from a screen pushed over Tayyorgarlik opens Universitetlar', (t) async {
+    testWidgets('«Viza» from a screen pushed over Tayyorgarlik opens the visa page', (t) async {
       final router = GoRouter(initialLocation: kDiscoverPath, routes: [guestHomeRoute()]);
       addTearDown(router.dispose);
       final l = await _pump(t, router, signedIn: false);
       await _tapNav(t, find.byType(DiscoverShell), l.fdNavPrepare);
       await _pushOverHome(t, find.byType(DiscoverShell));
-      await _tapNav(t, find.byType(NavScaffold), l.fdNavUniversities);
+      await _tapNav(t, find.byType(NavScaffold), l.fdVisa);
 
       expect(find.text(_pushedText), findsNothing, reason: 'the pushed screen closed');
-      expect(
-        _shellTab(t, DiscoverShell),
-        AppTab.universities,
-        reason:
-            'discoverTabPath(0) = "${discoverTabPath(AppTab.universities)}" must not read as AppTab.home; '
-            'URL now "${router.routeInformationProvider.value.uri}"',
-      );
+      expect(_shellTab(t, DiscoverShell), AppTab.home);
     });
 
-    testWidgets('after the URL holds ?tab=1, «Universitetlar» from a pushed screen opens Universitetlar', (t) async {
+    testWidgets('after the URL holds ?tab=1, the round button from a pushed screen opens Universitetlar', (t) async {
       // '/guest?tab=1' is where a pushed screen's «Tayyorgarlik» leaves the URL.
       final router = GoRouter(initialLocation: '$kDiscoverPath?tab=${AppTab.prepare}', routes: [guestHomeRoute()]);
       addTearDown(router.dispose);
-      final l = await _pump(t, router, signedIn: false);
+      await _pump(t, router, signedIn: false);
       expect(_shellTab(t, DiscoverShell), AppTab.prepare);
 
       await _pushOverHome(t, find.byType(DiscoverShell));
-      await _tapNav(t, find.byType(NavScaffold), l.fdNavUniversities);
+      await t.tap(find.descendant(of: find.byType(NavScaffold), matching: find.byType(FdNavOrb)));
+      await _settle(t);
 
       expect(find.text(_pushedText), findsNothing, reason: 'the pushed screen closed');
       expect(
         _shellTab(t, DiscoverShell),
         AppTab.universities,
-        reason: 'go("${discoverTabPath(AppTab.universities)}") must not be read as AppTab.home (${AppTab.home})',
+        reason: 'go("${discoverTabPath(AppTab.universities)}") must open Universitetlar',
       );
+    });
+
+    testWidgets('a guest\'s Arizam, from Profil, asks for the client code', (t) async {
+      final router = GoRouter(initialLocation: '$kDiscoverPath?tab=${AppTab.profile}', routes: [guestHomeRoute()]);
+      addTearDown(router.dispose);
+      final l = await _pump(t, router, signedIn: false);
+      expect(_shellTab(t, DiscoverShell), AppTab.profile);
+      await t.tap(find.text(l.prepGuestSignIn));
+      await _settle(t);
+      expect(_shellTab(t, DiscoverShell), AppTab.application);
+      expect(find.text(l.fdNavNeedsClientCode), findsOneWidget);
     });
   });
 }

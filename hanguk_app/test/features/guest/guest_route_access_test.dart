@@ -24,6 +24,7 @@ void main() {
       '/assess',
       '/assess/sent',
       '/walkaround/abc',
+      '/notifications',
       '/login',
     ]) {
       test('$open is reachable', () {

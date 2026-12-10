@@ -81,8 +81,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -90,9 +89,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -10399,6 +10396,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fill in the test'**
   String get fdReportFillFirstCta;
+
+  /// Bottom nav tab: the personal cabinet (student, Arizam, Hujjatlar, settings).
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get fdNavProfile;
+
+  /// Profile header: the line under a signed-in student's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Hanguk student'**
+  String get profileStudent;
+
+  /// Profile header for a guest (not signed in).
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re browsing as a guest'**
+  String get profileGuestTitle;
+
+  /// Profile, guest: what signing in with the client code gives.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with the client code from your consultant: your application and documents will be here.'**
+  String get profileGuestBody;
+
+  /// Profile section label over Arizam, Hujjatlar and the university choice.
+  ///
+  /// In en, this message translates to:
+  /// **'My admission'**
+  String get profileSectionStudy;
+
+  /// Profile section label over notifications, language, country and account.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get profileSectionSettings;
+
+  /// Profile row under «Arizam».
+  ///
+  /// In en, this message translates to:
+  /// **'Status and next steps'**
+  String get profileApplicationHint;
+
+  /// Profile row under «Hujjatlar».
+  ///
+  /// In en, this message translates to:
+  /// **'What is uploaded and what is missing'**
+  String get profileDocumentsHint;
+
+  /// Xarita tab title: every university on the map.
+  ///
+  /// In en, this message translates to:
+  /// **'Universities on the map'**
+  String get mapScreenTitle;
+
+  /// Xarita tab: the hint before a pin is tapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a pin to see the university and walk its campus'**
+  String get mapPickHint;
+
+  /// Xarita tab: the button that opens the 360° street-level walk around the campus.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk the campus in 360°'**
+  String get mapWalkCampus;
+
+  /// Xarita tab: the button that opens the university's page.
+  ///
+  /// In en, this message translates to:
+  /// **'University page'**
+  String get mapOpenUniversity;
+
+  /// Visa page: which of the five question groups is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String vzStepOf(int step, int total);
+
+  /// Visa page: the line under the step, saying answers move the dial at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer honestly: every answer changes your chance right away.'**
+  String get vzStepHint;
+
+  /// Visa page bottom button: go to the next question group, named.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {group}'**
+  String vzNextGroup(String group);
+
+  /// Visa page: back to the previous question group.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get vzPrevGroup;
 }
 
 class _AppLocalizationsDelegate

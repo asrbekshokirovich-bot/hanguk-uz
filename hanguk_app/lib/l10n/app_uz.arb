@@ -1848,5 +1848,21 @@
   "leadKgConsent": "Shaxsiy ma'lumotlarim (ism, telefon, javoblar) maslahat uchun Hanguk Consulting'ga yuborilishi va Koreya Respublikasidagi serverda saqlanishiga roziman.",
   "fdReportFillFirst": "Avval testni to'ldiring.",
   "fdReportFillFirstBody": "Kirish va viza foizlari javoblaringizdan hisoblanadi: yosh, attestat, til darajasi, bank.",
-  "fdReportFillFirstCta": "Testni to'ldirish"
+  "fdReportFillFirstCta": "Testni to'ldirish",
+  "fdNavProfile": "Profil",
+  "profileStudent": "Hanguk talabasi",
+  "profileGuestTitle": "Siz mehmon sifatida kirgansiz",
+  "profileGuestBody": "Konsultantingiz bergan mijoz kodi bilan kiring: arizangiz va hujjatlaringiz shu yerda bo'ladi.",
+  "profileSectionStudy": "Mening qabulim",
+  "profileSectionSettings": "Sozlamalar",
+  "profileApplicationHint": "Holati va keyingi qadamlar",
+  "profileDocumentsHint": "Nima yuklangan, nima yetishmaydi",
+  "mapScreenTitle": "Universitetlar xaritada",
+  "mapPickHint": "Universitetni ko'rish va kampusini aylanish uchun belgini bosing",
+  "mapWalkCampus": "Kampusni 360° da aylanish",
+  "mapOpenUniversity": "Universitet sahifasi",
+  "vzStepOf": "{step}/{total}-qadam",
+  "vzStepHint": "Rostini belgilang: har bir javob foizni darhol o'zgartiradi.",
+  "vzNextGroup": "Keyingisi: {group}",
+  "vzPrevGroup": "Orqaga"
 }

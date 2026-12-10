@@ -247,7 +247,7 @@ List<CatalogUniversity> applyCatalogFilter(
     if (f.cities.isNotEmpty && !f.cities.contains(u.city)) return false;
     if (f.onePercent && !isOnePercent(u)) return false;
     if (f.field != null && fieldMatches != null && !fieldMatches.contains(u.institutionId)) return false;
-    if (f.regions.isNotEmpty && !f.regions.contains(catalogRegionOf(g.city ?? u.city))) return false;
+    if (f.regions.isNotEmpty && !f.regions.contains(catalogRegionOf(g.city ?? u.city, regionCode: g.regionCode))) return false;
     if (f.grant != null && grants != null && (grants[u.institutionId] ?? 0) < f.grant!) return false;
     if (f.topik != null) {
       final need = g.topikMin;
@@ -365,41 +365,122 @@ class CatalogTopik {
   static const String none = 'none';
 }
 
-/// The filter board's city groups (design screen 05), keyed by the label the
-/// design gives them.
+/// The filter's places: Korea's 17 provinces and metropolitan cities (owner's
+/// notes, 2026-12-10: "hamma provinsiyani ko'rsatadigan interaktiv karta"),
+/// keyed by their Latin names. [other] holds only a university whose place
+/// is not known at all.
 class CatalogRegion {
   const CatalogRegion._();
 
   static const String seoul = 'Seul';
+  static const String incheon = 'Incheon';
   static const String gyeonggi = 'Gyeonggi';
-  static const String busan = 'Busan';
+  static const String gangwon = 'Gangwon';
+  static const String chungbuk = 'Chungbuk';
+  static const String chungnam = 'Chungnam';
+  static const String sejong = 'Sejong';
   static const String daejeon = 'Daejeon';
+  static const String gyeongbuk = 'Gyeongbuk';
   static const String daegu = 'Daegu';
+  static const String ulsan = 'Ulsan';
+  static const String gyeongnam = 'Gyeongnam';
+  static const String busan = 'Busan';
+  static const String jeonbuk = 'Jeonbuk';
   static const String gwangju = 'Gwangju';
+  static const String jeonnam = 'Jeonnam';
   static const String jeju = 'Jeju';
   static const String other = 'Boshqa';
 
-  static const List<String> all = [seoul, gyeonggi, busan, daejeon, daegu, gwangju, jeju, other];
+  static const List<String> all = [
+    seoul, incheon, gyeonggi, gangwon, chungbuk, chungnam, sejong, daejeon, gyeongbuk,
+    daegu, ulsan, gyeongnam, busan, jeonbuk, gwangju, jeonnam, jeju, other,
+  ];
+
+  /// Each place's Korean name, for the Korean app.
+  static const Map<String, String> korean = {
+    seoul: '서울', incheon: '인천', gyeonggi: '경기', gangwon: '강원', chungbuk: '충북', chungnam: '충남',
+    sejong: '세종', daejeon: '대전', gyeongbuk: '경북', daegu: '대구', ulsan: '울산', gyeongnam: '경남',
+    busan: '부산', jeonbuk: '전북', gwangju: '광주', jeonnam: '전남', jeju: '제주',
+  };
 }
 
-/// Gyeonggi's cities as the Excel writes them without the province.
-const Set<String> _gyeonggiCities = {
-  'ansan', 'anseong', 'anyang', 'bucheon', 'gimpo', 'goyang', 'hanam', 'hwaseong', 'namyangju', 'osan',
-  'paju', 'pyeongtaek', 'seongnam', 'siheung', 'suwon', 'uijeongbu', 'yangju', 'yangpyeong', 'yongin',
+/// A city as the Excel writes it without its province, and the place it is in.
+const Map<String, String> _cityPlace = {
+  // Gyeonggi
+  'ansan': CatalogRegion.gyeonggi, 'anseong': CatalogRegion.gyeonggi, 'anyang': CatalogRegion.gyeonggi,
+  'bucheon': CatalogRegion.gyeonggi, 'gimpo': CatalogRegion.gyeonggi, 'goyang': CatalogRegion.gyeonggi,
+  'hanam': CatalogRegion.gyeonggi, 'hwaseong': CatalogRegion.gyeonggi, 'icheon': CatalogRegion.gyeonggi,
+  'namyangju': CatalogRegion.gyeonggi, 'osan': CatalogRegion.gyeonggi, 'paju': CatalogRegion.gyeonggi,
+  'pyeongtaek': CatalogRegion.gyeonggi, 'seongnam': CatalogRegion.gyeonggi, 'siheung': CatalogRegion.gyeonggi,
+  'suwon': CatalogRegion.gyeonggi, 'uijeongbu': CatalogRegion.gyeonggi, 'yangju': CatalogRegion.gyeonggi,
+  'yangpyeong': CatalogRegion.gyeonggi, 'yongin': CatalogRegion.gyeonggi, 'pocheon': CatalogRegion.gyeonggi,
+  // Gangwon
+  'chuncheon': CatalogRegion.gangwon, 'gangneung': CatalogRegion.gangwon, 'wonju': CatalogRegion.gangwon,
+  'samcheok': CatalogRegion.gangwon, 'sokcho': CatalogRegion.gangwon,
+  // Chungbuk
+  'cheongju': CatalogRegion.chungbuk, 'chungju': CatalogRegion.chungbuk, 'eumseong': CatalogRegion.chungbuk,
+  'yeongdong': CatalogRegion.chungbuk, 'jecheon': CatalogRegion.chungbuk, 'jincheon': CatalogRegion.chungbuk,
+  // Chungnam
+  'asan': CatalogRegion.chungnam, 'cheonan': CatalogRegion.chungnam, 'gongju': CatalogRegion.chungnam,
+  'nonsan': CatalogRegion.chungnam, 'buyeo': CatalogRegion.chungnam, 'seosan': CatalogRegion.chungnam,
+  'dangjin': CatalogRegion.chungnam, 'hongseong': CatalogRegion.chungnam,
+  // Gyeongbuk
+  'gyeongsan': CatalogRegion.gyeongbuk, 'pohang': CatalogRegion.gyeongbuk, 'mungyeong': CatalogRegion.gyeongbuk,
+  'gumi': CatalogRegion.gyeongbuk, 'andong': CatalogRegion.gyeongbuk, 'gyeongju': CatalogRegion.gyeongbuk,
+  'yeongju': CatalogRegion.gyeongbuk, 'gimcheon': CatalogRegion.gyeongbuk,
+  // Gyeongnam
+  'changwon': CatalogRegion.gyeongnam, 'jinju': CatalogRegion.gyeongnam, 'gimhae': CatalogRegion.gyeongnam,
+  'yangsan': CatalogRegion.gyeongnam, 'tongyeong': CatalogRegion.gyeongnam, 'geoje': CatalogRegion.gyeongnam,
+  'masan': CatalogRegion.gyeongnam,
+  // Jeonbuk
+  'jeonju': CatalogRegion.jeonbuk, 'iksan': CatalogRegion.jeonbuk, 'gunsan': CatalogRegion.jeonbuk,
+  'namwon': CatalogRegion.jeonbuk, 'wanju': CatalogRegion.jeonbuk,
+  // Jeonnam
+  'mokpo': CatalogRegion.jeonnam, 'suncheon': CatalogRegion.jeonnam, 'yeosu': CatalogRegion.jeonnam,
+  'naju': CatalogRegion.jeonnam, 'yeonggwang': CatalogRegion.jeonnam, 'gwangyang': CatalogRegion.jeonnam,
+  'muan': CatalogRegion.jeonnam,
+  // The metropolitan cities and Sejong
+  'seoul': CatalogRegion.seoul, 'incheon': CatalogRegion.incheon, 'songdo': CatalogRegion.incheon,
+  'sejong': CatalogRegion.sejong, 'daejeon': CatalogRegion.daejeon, 'daegu': CatalogRegion.daegu,
+  'ulsan': CatalogRegion.ulsan, 'busan': CatalogRegion.busan, 'gwangju': CatalogRegion.gwangju,
+  'jeju': CatalogRegion.jeju, 'seogwipo': CatalogRegion.jeju,
 };
 
-/// The group a guideline's city (`shahar`, "Suwon (Gyeonggi-do)") falls in.
-/// Read from the city the student studies in, not the institution's seat.
-String catalogRegionOf(String? city) {
-  final c = (city ?? '').toLowerCase().trim();
-  if (c.isEmpty) return CatalogRegion.other;
-  if (c.startsWith('seoul')) return CatalogRegion.seoul;
-  final head = c.split(RegExp(r'[\s(/,]')).first;
-  if (c.contains('gyeonggi') || _gyeonggiCities.contains(head)) return CatalogRegion.gyeonggi;
-  if (head == 'busan') return CatalogRegion.busan;
-  if (head == 'daejeon') return CatalogRegion.daejeon;
-  if (head == 'daegu') return CatalogRegion.daegu;
-  if (head == 'gwangju') return CatalogRegion.gwangju;
-  if (head == 'jeju') return CatalogRegion.jeju;
-  return CatalogRegion.other;
+/// A province as the Excel writes it in brackets ("(Gyeonggi-do)",
+/// "(Chungnam)"), the longer spellings first.
+const List<(String, String)> _provinceWords = [
+  ('chungcheongbuk', CatalogRegion.chungbuk), ('chungbuk', CatalogRegion.chungbuk),
+  ('chungcheongnam', CatalogRegion.chungnam), ('chungnam', CatalogRegion.chungnam),
+  ('gyeongsangbuk', CatalogRegion.gyeongbuk), ('gyeongbuk', CatalogRegion.gyeongbuk),
+  ('gyeongsangnam', CatalogRegion.gyeongnam), ('gyeongnam', CatalogRegion.gyeongnam),
+  ('jeollabuk', CatalogRegion.jeonbuk), ('jeonbuk', CatalogRegion.jeonbuk),
+  ('jeollanam', CatalogRegion.jeonnam), ('jeonnam', CatalogRegion.jeonnam),
+  ('gyeonggi', CatalogRegion.gyeonggi), ('gangwon', CatalogRegion.gangwon),
+];
+
+/// `institutions.region_code` ('서울', '경기', …) and the place it names.
+const Map<String, String> _regionCodes = {
+  '서울': CatalogRegion.seoul, '인천': CatalogRegion.incheon, '경기': CatalogRegion.gyeonggi,
+  '강원': CatalogRegion.gangwon, '충북': CatalogRegion.chungbuk, '충남': CatalogRegion.chungnam,
+  '세종': CatalogRegion.sejong, '대전': CatalogRegion.daejeon, '경북': CatalogRegion.gyeongbuk,
+  '대구': CatalogRegion.daegu, '울산': CatalogRegion.ulsan, '경남': CatalogRegion.gyeongnam,
+  '부산': CatalogRegion.busan, '전북': CatalogRegion.jeonbuk, '광주': CatalogRegion.gwangju,
+  '전남': CatalogRegion.jeonnam, '제주': CatalogRegion.jeju,
+};
+
+/// The place a guideline's city (`shahar`, "Suwon (Gyeonggi-do)") is in. Read
+/// from the city the student studies in, not the institution's seat: the
+/// first of several ("Seoul / Sejong"), its province in brackets when the
+/// Excel names one, else the city itself; [regionCode]
+/// (`institutions.region_code`) only when the city says nothing.
+String catalogRegionOf(String? city, {String? regionCode}) {
+  final first = (city ?? '').toLowerCase().split('/').first.trim();
+  if (first.isNotEmpty) {
+    for (final (word, place) in _provinceWords) {
+      if (first.contains(word)) return place;
+    }
+    final head = first.split(RegExp(r'[\s(,]')).first;
+    if (_cityPlace[head] case final place?) return place;
+  }
+  return _regionCodes[regionCode?.trim()] ?? CatalogRegion.other;
 }

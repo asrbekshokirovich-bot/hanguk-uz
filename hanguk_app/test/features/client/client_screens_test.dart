@@ -227,13 +227,17 @@ void main() {
     expect(find.text('Tekshirilmoqda'), findsOneWidget);
   });
 
-  testWidgets('the client shell opens on Ariza and has five tabs', (t) async {
+  testWidgets('the client shell opens on Ariza; the nav has Profil, Viza, Universitetlar, Tayyorgarlik, Xarita', (t) async {
     await pump(t, const ClientShell(), apps: [app('a', 'interview')], journey: designJourney);
-    for (final label in ['Universitetlar', 'Tayyorgarlik', 'QABUL', 'Arizam', 'Hujjatlar']) {
+    for (final label in ['Profil', 'Viza', 'Universitetlar', 'Tayyorgarlik', '360° xarita']) {
       expect(find.text(label), findsWidgets, reason: label);
     }
     expect(find.text('Ariza jarayoni'), findsOneWidget);
-    await t.tap(find.text('Hujjatlar').last);
+    // Hujjatlar is in Profil now.
+    await t.tap(find.text('Profil').last);
+    await t.pump();
+    await t.pump();
+    await t.tap(find.bySemanticsLabel('Hujjatlar'));
     await t.pump();
     await t.pump();
     expect(find.text('Hujjatlarim'), findsOneWidget);

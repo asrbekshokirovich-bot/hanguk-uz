@@ -42,12 +42,13 @@ String fieldLabel(AppLocalizations l, String key) => switch (key) {
   _ => key,
 };
 
-/// A city group's label: the design's own names, two of them translated.
-String regionLabel(AppLocalizations l, String region) => switch (region) {
-  CatalogRegion.seoul => l.fdRegionSeoul,
-  CatalogRegion.other => l.fdOther,
-  _ => region,
-};
+/// A place's label: its Latin name ("Chungbuk"), Seoul and "Boshqa"
+/// translated, and the Korean names in the Korean app.
+String regionLabel(AppLocalizations l, String region) {
+  if (region == CatalogRegion.other) return l.fdOther;
+  if (l.localeName.startsWith('ko')) return CatalogRegion.korean[region] ?? region;
+  return region == CatalogRegion.seoul ? l.fdRegionSeoul : region;
+}
 
 /// "Muhandislik · TOPIK ≤3 · ₩2 000 000 gacha": the board's choices in one
 /// line, for the results' search field (design screen 06). Null when none.

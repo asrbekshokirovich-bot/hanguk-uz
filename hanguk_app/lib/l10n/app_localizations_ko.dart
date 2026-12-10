@@ -5596,4 +5596,57 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get fdReportFillFirstCta => '테스트 작성하기';
+
+  @override
+  String get fdNavProfile => '프로필';
+
+  @override
+  String get profileStudent => 'Hanguk 학생';
+
+  @override
+  String get profileGuestTitle => '게스트로 둘러보는 중';
+
+  @override
+  String get profileGuestBody =>
+      '컨설턴트에게 받은 고객 코드로 로그인하면 지원 현황과 서류를 여기에서 볼 수 있어요.';
+
+  @override
+  String get profileSectionStudy => '나의 입학';
+
+  @override
+  String get profileSectionSettings => '설정';
+
+  @override
+  String get profileApplicationHint => '진행 상황과 다음 단계';
+
+  @override
+  String get profileDocumentsHint => '제출한 서류와 부족한 서류';
+
+  @override
+  String get mapScreenTitle => '지도에서 보는 대학';
+
+  @override
+  String get mapPickHint => '핀을 누르면 대학 정보와 캠퍼스 둘러보기가 열려요';
+
+  @override
+  String get mapWalkCampus => '360° 캠퍼스 둘러보기';
+
+  @override
+  String get mapOpenUniversity => '대학 페이지';
+
+  @override
+  String vzStepOf(int step, int total) {
+    return '$total단계 중 $step단계';
+  }
+
+  @override
+  String get vzStepHint => '솔직하게 답해 주세요. 답할 때마다 확률이 바로 바뀌어요.';
+
+  @override
+  String vzNextGroup(String group) {
+    return '다음: $group';
+  }
+
+  @override
+  String get vzPrevGroup => '이전';
 }

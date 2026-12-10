@@ -1848,5 +1848,21 @@
   "leadKgConsent": "Согласен(на), чтобы мои данные (имя, телефон, ответы) были переданы Hanguk Consulting для консультации и хранились на сервере в Республике Корея.",
   "fdReportFillFirst": "Сначала пройдите тест.",
   "fdReportFillFirstBody": "Шансы на поступление и визу считаются по вашим ответам: возраст, аттестат, уровень языка, банк.",
-  "fdReportFillFirstCta": "Пройти тест"
+  "fdReportFillFirstCta": "Пройти тест",
+  "fdNavProfile": "Профиль",
+  "profileStudent": "Студент Hanguk",
+  "profileGuestTitle": "Вы вошли как гость",
+  "profileGuestBody": "Войдите с кодом клиента от консультанта: здесь будут ваша заявка и документы.",
+  "profileSectionStudy": "Моё поступление",
+  "profileSectionSettings": "Настройки",
+  "profileApplicationHint": "Статус и следующие шаги",
+  "profileDocumentsHint": "Что загружено и чего не хватает",
+  "mapScreenTitle": "Университеты на карте",
+  "mapPickHint": "Нажмите на метку, чтобы увидеть университет и пройтись по кампусу",
+  "mapWalkCampus": "Прогулка по кампусу 360°",
+  "mapOpenUniversity": "Страница университета",
+  "vzStepOf": "Шаг {step} из {total}",
+  "vzStepHint": "Отвечайте честно: каждый ответ сразу меняет шанс.",
+  "vzNextGroup": "Далее: {group}",
+  "vzPrevGroup": "Назад"
 }

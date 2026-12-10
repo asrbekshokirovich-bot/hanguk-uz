@@ -27,7 +27,6 @@ import '../../features/discover/presentation/chosen_screen.dart';
 import '../../features/discover/presentation/discover_shell.dart';
 import '../../features/discover/presentation/universities_screen.dart';
 import '../../features/discover/presentation/widgets/app_nav.dart';
-import '../../features/discover/data/list_mode.dart';
 import '../../features/discover/presentation/search_screen.dart';
 import '../../features/discover/presentation/filter_screen.dart';
 import '../../features/discover/presentation/university_assess_screen.dart';
@@ -78,10 +77,10 @@ List<RouteBase> _accountRoutes() => [
 ];
 
 /// The guest's home: `/guest?tab=` names the [AppTab] to open, and a bare
-/// `/guest` opens the round button's page.
+/// `/guest` opens Universitetlar, the round button's page.
 GoRoute guestHomeRoute() => GoRoute(
   path: kDiscoverPath,
-  builder: (context, state) => DiscoverShell(tab: int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? AppTab.home),
+  builder: (context, state) => DiscoverShell(tab: int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? AppTab.universities),
 );
 
 /// The full design's guest flow: the home (03) with its search (04), filter
@@ -185,14 +184,14 @@ List<RouteBase> _mapRoutes() => [
       final extraUni = state.extra is University
           ? state.extra as University
           : null;
-      return NavScaffold(current: AppTab.universities, child: _WalkaroundRouteEntry(institutionId: id, seed: extraUni));
+      return NavScaffold(current: AppTab.map, child: _WalkaroundRouteEntry(institutionId: id, seed: extraUni));
     },
   ),
   GoRoute(
     path: '/map/:institutionId',
     builder: (context, state) {
       final id = state.pathParameters['institutionId'] ?? '';
-      return NavScaffold(current: AppTab.universities, child: _MapDeepLinkEntry(institutionId: id));
+      return _MapDeepLinkEntry(institutionId: id);
     },
   ),
 ];
@@ -232,8 +231,8 @@ class _WalkaroundRouteEntry extends ConsumerWidget {
 }
 
 /// Entry-point widget for `/map/:institutionId`. Writes the id into
-/// `pendingMapDetailProvider` and shows the map tab; the map picks the id up
-/// and selects that university's pin.
+/// `pendingMapDetailProvider` and shows the Xarita tab; the map picks the id
+/// up and opens that university's card.
 class _MapDeepLinkEntry extends ConsumerWidget {
   const _MapDeepLinkEntry({required this.institutionId});
 
@@ -246,9 +245,7 @@ class _MapDeepLinkEntry extends ConsumerWidget {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(pendingMapDetailProvider.notifier).set(institutionId);
     });
-    // The map is the Universitetlar list's third mode.
-    WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(uniModeProvider.notifier).set(UniMode.map));
-    return const ClientShell(tab: ClientShell.tabUniversities);
+    return const ClientShell(tab: ClientShell.tabMap);
   }
 }
 
@@ -474,6 +471,11 @@ String? resolveAppRedirect({
       path.startsWith('/guest') ||
       path.startsWith('/walkaround') ||
       path.startsWith('/university/') ||
+      // The bell on a guest's Universitetlar page opens this list (and its
+      // deadline-reminder switch). Left out, the redirect sent the guest to
+      // the guest home, which opens on the visa check (owner's notes,
+      // 2026-12-10). It reads only the phone's own pushes for a guest.
+      path == '/notifications' ||
       path == kAssessmentPath ||
       path.startsWith('$kAssessmentPath/');
 

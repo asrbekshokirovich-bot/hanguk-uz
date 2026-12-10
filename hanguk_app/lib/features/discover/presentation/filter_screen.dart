@@ -44,7 +44,8 @@ class FilterScreen extends ConsumerWidget {
     // How many each city group would show with the other choices as they are.
     final regionCounts = <String, int>{};
     for (final u in boardResults(ref, all, f.copyWith(regions: const {}))) {
-      final r = catalogRegionOf(guidelineFor(u, f)?.city ?? u.city);
+      final g = guidelineFor(u, f) ?? u.primary;
+      final r = catalogRegionOf(g.city ?? u.city, regionCode: g.regionCode);
       regionCounts[r] = (regionCounts[r] ?? 0) + 1;
     }
 
@@ -79,6 +80,13 @@ class FilterScreen extends ConsumerWidget {
                 ),
                 const SizedBox(width: 10),
                 Text(l.fltTitle, style: fdText(18, FontWeight.w800, FdColors.onPage, letterSpacing: -0.36)),
+                const Spacer(),
+                // Every choice back to none at once (owner's notes, 2026-12-10:
+                // "Filtrni olib tashlash tugmasi"); grey while nothing is chosen.
+                link(
+                  l.catalogFilterClear,
+                  tracked('filter.clear', f.activeCount == 0 ? null : () => set(f.cleared())),
+                ),
               ],
             ),
           ),

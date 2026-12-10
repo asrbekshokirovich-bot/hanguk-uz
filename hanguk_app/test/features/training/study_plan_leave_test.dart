@@ -191,15 +191,15 @@ void main() {
     t,
   ) async {
     final plans = _SlowSaves();
-    final l = await _openBuilder(t, plans);
+    await _openBuilder(t, plans);
     await t.enterText(_field, _goal);
     await t.pump();
     final back = _back(t);
 
-    // «Universitetlar» in the builder's own bottom nav: goOverPushed asks it
+    // «Universitetlar», the round button of the builder's own nav: goOverPushed asks it
     // to close, and it saves first. Nothing on screen says so.
-    final nav = find.descendant(of: find.byType(NavScaffold), matching: find.byType(FdBottomNav));
-    await t.tap(find.descendant(of: nav, matching: find.text(l.fdNavUniversities)).first);
+    final nav = find.descendant(of: find.byType(NavScaffold), matching: find.byType(FdNavOrb));
+    await t.tap(nav.first);
     await t.pump(const Duration(milliseconds: 100));
     // So the student taps the screen's back arrow.
     await t.tap(back);
@@ -217,9 +217,9 @@ void main() {
     await t.enterText(_field, _goal);
     await t.pump();
 
-    // «Universitetlar» in the builder's own nav: the save fails, the builder stays.
-    final nav = find.descendant(of: find.byType(NavScaffold), matching: find.byType(FdBottomNav));
-    await t.tap(find.descendant(of: nav, matching: find.text(l.fdNavUniversities)).first);
+    // «Universitetlar», the round button of the builder's own nav: the save fails, the builder stays.
+    final nav = find.descendant(of: find.byType(NavScaffold), matching: find.byType(FdNavOrb));
+    await t.tap(nav.first);
     await _settle(t);
     expect(find.byType(StudyPlanBuilderScreen), findsOneWidget, reason: 'the builder stays');
     expect(find.text(l.saveStatusError), findsOneWidget, reason: 'it says the plan was not saved');
@@ -236,11 +236,11 @@ void main() {
 
   testWidgets('a nav tab whose save fails, then the tab again: the builder leaves to that tab', (t) async {
     final plans = _SlowSaves()..ok = false;
-    final l = await _openBuilder(t, plans);
+    await _openBuilder(t, plans);
     await t.enterText(_field, _goal);
     await t.pump();
-    final nav = find.descendant(of: find.byType(NavScaffold), matching: find.byType(FdBottomNav));
-    final universities = find.descendant(of: nav, matching: find.text(l.fdNavUniversities)).first;
+    final nav = find.descendant(of: find.byType(NavScaffold), matching: find.byType(FdNavOrb));
+    final universities = nav.first;
     await t.tap(universities);
     await _settle(t);
     expect(find.byType(StudyPlanBuilderScreen), findsOneWidget, reason: 'the first failure stays');

@@ -31,10 +31,13 @@ import 'widgets/continue_card.dart';
 import 'widgets/fd_bottom_nav.dart';
 import 'widgets/page_tour.dart';
 
-/// "Vizam chiqadimi?" (design, 2026-10-21): the D-2 visa chance on a
-/// half-dial, and the questions in five groups — Ta'lim, Til, Moliya, Tarix,
-/// Tayyorgarlik — each saying what its answer does to the visa and to
-/// admission. The round "BAHOLASH" button opens it.
+/// "Vizam chiqadimi?" (design, 2026-10-21; step by step since the owner's
+/// notes of 2026-12-10: "visa bo'limini to'liq o'zgartir", user-friendly):
+/// the D-2 visa chance on a half-dial that stays in view, and the questions
+/// one group at a time — Ta'lim, Til, Moliya, Tarix, Tayyorgarlik — picked
+/// from a row of steps or walked through with «Keyingisi». Each question
+/// says what its answer does to the visa and to admission. The nav's «Viza»
+/// tab opens it.
 class VisaScreen extends ConsumerStatefulWidget {
   const VisaScreen({super.key, this.embedded = false, this.active = true});
 
@@ -49,7 +52,20 @@ class VisaScreen extends ConsumerStatefulWidget {
 }
 
 class _VisaScreenState extends ConsumerState<VisaScreen> {
-  final Set<int> _closed = {};
+  /// The question group open now (0–4).
+  int _step = 0;
+
+  /// The groups already opened on this visit: their steps show a tick.
+  final Set<int> _seen = {0};
+
+  void _goStep(int step) {
+    if (step == _step) return;
+    setState(() {
+      _step = step;
+      _seen.add(step);
+    });
+    _toTop();
+  }
 
   /// `assessment_start` goes once per visit, with the first answer changed.
   bool _started = false;
@@ -92,7 +108,7 @@ class _VisaScreenState extends ConsumerState<VisaScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       bottomNavigationBar: const AppNav(current: AppTab.home),
-      floatingActionButton: AppNavOrb(current: AppTab.home, onTap: () {}),
+      floatingActionButton: const AppNavOrb(current: AppTab.home),
       floatingActionButtonLocation: kFdNavOrbLocation,
       body: FdPage(child: tour),
     );
@@ -166,17 +182,15 @@ class _VisaScreenState extends ConsumerState<VisaScreen> {
       return AssessImpact(visa: nowVisa - visa(n), admission: pool.isEmpty ? 0 : nowAdmission - admission(n));
     }
 
-    Widget section(int id, GlobalKey key, LucideGlyph glyph, String title, List<_Q> questions) {
+    Widget section(int step, LucideGlyph glyph, String title, List<_Q> questions) {
       final n = questions.fold(input, (x, q) => q.neutral(x));
       final total = nowVisa - visa(n);
-      return KeyedSubtree(
-        key: key,
-        child: AssessSection(
+      return AssessSection(
           glyph: glyph,
           title: title,
+          subtitle: l.vzStepOf(step + 1, _kSteps),
           trailing: total == 0 ? null : AssessImpact(visa: total),
-          open: !_closed.contains(id),
-          onToggle: tracked('visa.assess_section_toggle', () => setState(() => _closed.contains(id) ? _closed.remove(id) : _closed.add(id))),
+          open: true,
           children: [
             for (final q in questions) ...[
               AssessQuestionHead(label: q.label, impact: impact(q.neutral)),
@@ -185,7 +199,6 @@ class _VisaScreenState extends ConsumerState<VisaScreen> {
               const SizedBox(height: 14),
             ],
           ],
-        ),
       );
     }
 
@@ -406,6 +419,15 @@ class _VisaScreenState extends ConsumerState<VisaScreen> {
       ),
     ];
 
+    final groups = <(LucideGlyph, String, List<_Q>)>[
+      (LucideIcons.graduationCap, l.vzSecEducation, education),
+      (LucideIcons.languages, l.uaSecLanguage, language),
+      (LucideIcons.wallet, l.vzSecMoney, money),
+      (LucideIcons.history, l.vzSecHistory, history),
+      (LucideIcons.target, l.vzSecPrep, prep),
+    ];
+    final last = _step == _kSteps - 1;
+
     return Column(
       children: [
         Padding(
@@ -435,6 +457,7 @@ class _VisaScreenState extends ConsumerState<VisaScreen> {
                   // Said out loud: with the answers already at their defaults
                   // nothing on the page changed, and people tapped it again
                   // and again (4–12 taps in a row in the analytics).
+                  _goStep(0);
                   _toTop();
                   ScaffoldMessenger.of(context)
                     ..hideCurrentSnackBar()
@@ -452,7 +475,7 @@ class _VisaScreenState extends ConsumerState<VisaScreen> {
             ],
           ),
         ),
-        // The gauge stays put; the questions scroll under it.
+        // The gauge stays put; the steps and the questions scroll under it.
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
           child: KeyedSubtree(
@@ -463,40 +486,86 @@ class _VisaScreenState extends ConsumerState<VisaScreen> {
             ),
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+          child: Row(
+            children: [
+              for (var i = 0; i < _kSteps; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Expanded(
+                  child: KeyedSubtree(
+                    key: keys[i + 1],
+                    child: _StepChip(
+                      glyph: groups[i].$1,
+                      label: groups[i].$2,
+                      current: i == _step,
+                      done: _seen.contains(i) && i != _step,
+                      onTap: tracked('visa.step', () => _goStep(i), props: {'value': i}),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
         Expanded(
           child: ListView(
             controller: _list,
             padding: const EdgeInsets.fromLTRB(18, 2, 18, 16),
             children: [
-              const ContinueCard(),
-              section(0, keys[1], LucideIcons.graduationCap, l.vzSecEducation, education),
-              const SizedBox(height: 12),
-              section(1, keys[2], LucideIcons.languages, l.uaSecLanguage, language),
-              const SizedBox(height: 12),
-              section(2, keys[3], LucideIcons.wallet, l.vzSecMoney, money),
-              const SizedBox(height: 12),
-              section(3, keys[4], LucideIcons.history, l.vzSecHistory, history),
-              const SizedBox(height: 12),
-              section(4, keys[5], LucideIcons.target, l.vzSecPrep, prep),
+              if (_step == 0) ...[
+                const ContinueCard(),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(l.vzStepHint, style: fdText(13, FontWeight.w600, FdColors.pageMuted, height: 1.35)),
+                ),
+              ],
+              section(_step, groups[_step].$1, groups[_step].$2, groups[_step].$3),
             ],
           ),
         ),
         FdBottomBar(
           aboveNav: true,
-          child: HardButton(
-            label: l.vzReport,
-            onPressed: tracked('visa.report', () {
-              final picks = ref.read(slotsProvider).whereType<String>().toList();
-              final ids = picks.isNotEmpty ? picks : [for (final u in pool.take(3)) u.institutionId];
-              ref.read(assessmentProvider.notifier).useUniversities(ids);
-              context.push(kAssessmentReportPath);
-            }),
+          child: Row(
+            children: [
+              if (_step > 0) ...[
+                SizedBox(
+                  width: 96,
+                  child: HardButton(
+                    label: l.vzPrevGroup,
+                    fill: FdColors.card,
+                    foreground: FdColors.ink,
+                    onPressed: tracked('visa.prev_step', () => _goStep(_step - 1)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: last
+                    ? HardButton(
+                        label: l.vzReport,
+                        onPressed: tracked('visa.report', () {
+                          final picks = ref.read(slotsProvider).whereType<String>().toList();
+                          final ids = picks.isNotEmpty ? picks : [for (final u in pool.take(3)) u.institutionId];
+                          ref.read(assessmentProvider.notifier).useUniversities(ids);
+                          context.push(kAssessmentReportPath);
+                        }),
+                      )
+                    : HardButton(
+                        label: l.vzNextGroup(groups[_step + 1].$2),
+                        onPressed: tracked('visa.next_step', () => _goStep(_step + 1)),
+                      ),
+              ),
+            ],
           ),
         ),
       ],
     );
   }
 }
+
+/// The question groups, one step each.
+const int _kSteps = 5;
 
 const int kVisaAgeMin = 16;
 const int kVisaAgeMax = 40;
@@ -528,6 +597,80 @@ class _ClearButton extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// One step of the row over the questions: the group's icon and name, lime
+/// while open, ticked once seen.
+class _StepChip extends StatelessWidget {
+  const _StepChip({required this.glyph, required this.label, required this.current, required this.done, required this.onTap});
+
+  final LucideGlyph glyph;
+  final String label;
+  final bool current;
+  final bool done;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = current ? FdColors.onLime : FdColors.ink;
+    return Semantics(
+      button: true,
+      selected: current,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: tracked('visa.step_chip', onTap),
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          height: 54,
+          decoration: BoxDecoration(
+            color: current ? FdColors.lime : FdColors.card,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: FdColors.ink, width: 1.5),
+            boxShadow: current ? const [BoxShadow(color: FdColors.ink, offset: Offset(2, 2))] : null,
+          ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Lucide(glyph, size: 17, color: fg),
+                    const SizedBox(height: 3),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(label, maxLines: 1, style: fdText(9, FontWeight.w800, fg, height: 1.1)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (done)
+                Positioned(
+                  top: -5,
+                  right: -5,
+                  child: Container(
+                    width: 16,
+                    height: 16,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: FdColors.good,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: FdColors.ink, width: 1.2),
+                    ),
+                    child: const Lucide(LucideIcons.check, size: 10, color: Colors.white, strokeWidth: 3),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The ▷ that runs the page's tour again.

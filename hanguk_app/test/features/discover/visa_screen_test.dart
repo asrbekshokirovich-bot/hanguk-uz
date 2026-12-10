@@ -84,6 +84,10 @@ void main() {
     final (l, c) = await pump(t);
     expect(find.text(l.vzTourGauge), findsNothing);
     final before = c.read(assessmentProvider);
+    // One group at a time: Moliya is the third step.
+    expect(find.text(l.vzSponsorParents), findsNothing);
+    await t.tap(find.bySemanticsLabel(l.vzSecMoney));
+    await settle(t);
     await t.scrollUntilVisible(find.text(l.vzSponsorParents), 300);
     await t.ensureVisible(find.text(l.vzSponsorParents));
     await settle(t);
@@ -103,5 +107,21 @@ void main() {
     await t.tap(find.text(l.catalogFilterClear));
     await settle(t);
     expect(c.read(assessmentProvider).sponsor, before.sponsor);
+  });
+
+  testWidgets('one group at a time: «Keyingisi» walks the steps, the last one opens the report button', (t) async {
+    stored['visa_tour_seen_v1'] = '1';
+    final (l, _) = await pump(t);
+    expect(find.text(l.vzNextGroup(l.uaSecLanguage)), findsOneWidget);
+    expect(find.text(l.vzPrevGroup), findsNothing);
+    for (final next in [l.uaSecLanguage, l.vzSecMoney, l.vzSecHistory, l.vzSecPrep]) {
+      await t.tap(find.text(l.vzNextGroup(next)));
+      await settle(t);
+    }
+    expect(find.text(l.vzReport), findsOneWidget);
+    expect(find.text(l.vzPrevGroup), findsOneWidget);
+    await t.tap(find.text(l.vzPrevGroup));
+    await settle(t);
+    expect(find.text(l.vzNextGroup(l.vzSecPrep)), findsOneWidget);
   });
 }

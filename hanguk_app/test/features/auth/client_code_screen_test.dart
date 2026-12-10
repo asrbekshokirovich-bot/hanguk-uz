@@ -79,16 +79,14 @@ void main() {
     }
   });
 
-  testWidgets("the home's nav is under the page; a locked tab stays here", (t) async {
+  testWidgets("the home's nav is under the page, with Profil and the round button", (t) async {
     await pump(t);
     expect(find.byType(AppNav), findsOneWidget);
     expect(find.byType(AppNavOrb), findsOneWidget);
     final l = await AppLocalizations.delegate.load(const Locale('uz'));
-    await t.tap(find.text(l.fdNavApplication));
-    await t.pump(const Duration(milliseconds: 500));
-    // No second sign-in page over this one: the field takes the focus.
-    expect(find.byType(ClientCodeScreen), findsOneWidget);
-    expect(t.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus, isTrue);
+    // Arizam and Hujjatlar moved into Profil (owner's notes, 2026-12-10).
+    expect(find.text(l.fdNavProfile), findsOneWidget);
+    expect(find.text(l.fdNavApplication), findsNothing);
   });
 
   testWidgets("in the guest home's tab: no back button and no nav of its own", (t) async {

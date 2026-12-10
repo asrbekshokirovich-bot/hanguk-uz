@@ -5839,4 +5839,59 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get fdReportFillFirstCta => 'Тестти толтуруу';
+
+  @override
+  String get fdNavProfile => 'Профиль';
+
+  @override
+  String get profileStudent => 'Hanguk студенти';
+
+  @override
+  String get profileGuestTitle => 'Сиз конок катары кирдиңиз';
+
+  @override
+  String get profileGuestBody =>
+      'Консультанттан алган кардар коду менен кириңиз: арызыңыз жана документтериңиз ушул жерде болот.';
+
+  @override
+  String get profileSectionStudy => 'Менин кабыл алынуум';
+
+  @override
+  String get profileSectionSettings => 'Жөндөөлөр';
+
+  @override
+  String get profileApplicationHint => 'Абалы жана кийинки кадамдар';
+
+  @override
+  String get profileDocumentsHint => 'Эмне жүктөлдү, эмне жетишпейт';
+
+  @override
+  String get mapScreenTitle => 'Университеттер картада';
+
+  @override
+  String get mapPickHint =>
+      'Университетти көрүү жана кампусун кыдыруу үчүн белгини басыңыз';
+
+  @override
+  String get mapWalkCampus => 'Кампусту 360° кыдыруу';
+
+  @override
+  String get mapOpenUniversity => 'Университеттин барагы';
+
+  @override
+  String vzStepOf(int step, int total) {
+    return '$step/$total-кадам';
+  }
+
+  @override
+  String get vzStepHint =>
+      'Чынын белгилеңиз: ар бир жооп пайызды дароо өзгөртөт.';
+
+  @override
+  String vzNextGroup(String group) {
+    return 'Кийинкиси: $group';
+  }
+
+  @override
+  String get vzPrevGroup => 'Артка';
 }
