@@ -33,13 +33,16 @@
 default_platform(:ios)
 
 APP_ID       = "com.hanguk.app"
-IPA_PATH     = "../build/ios/ipa/hanguk_app.ipa"
+IPA_PATH     = File.expand_path("../../build/ios/ipa/hanguk_app.ipa", __dir__)
 # `flutter build ipa` leaves the app inside the archive; a plain
-# `flutter build ios` leaves it under iphoneos/. Whichever exists.
+# `flutter build ios` leaves it under iphoneos/. Whichever exists. Absolute,
+# from this file's folder (hanguk_app/ios/fastlane): fastlane changes the
+# working directory between loading this file and running a lane.
+FLUTTER_BUILD = File.expand_path("../../build/ios", __dir__)
 APP_PLIST    = [
-  "../build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app/Info.plist",
-  "../build/ios/iphoneos/Runner.app/Info.plist",
-].find { |p| File.exist?(p) } || "../build/ios/iphoneos/Runner.app/Info.plist"
+  "#{FLUTTER_BUILD}/archive/Runner.xcarchive/Products/Applications/Runner.app/Info.plist",
+  "#{FLUTTER_BUILD}/iphoneos/Runner.app/Info.plist",
+].find { |p| File.exist?(p) } || "#{FLUTTER_BUILD}/archive/Runner.xcarchive/Products/Applications/Runner.app/Info.plist"
 
 platform :ios do
 
