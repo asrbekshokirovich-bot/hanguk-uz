@@ -14,7 +14,7 @@ type Content = { title: string; lastUpdated: string; intro: string; sections: Se
 const content: Record<'uz' | 'en' | 'ru' | 'ko', Content> = {
   uz: {
     title: 'HanPyol — Maxfiylik siyosati',
-    lastUpdated: 'Oxirgi yangilanish: 2026-yil 13-noyabr',
+    lastUpdated: 'Oxirgi yangilanish: 2026-yil 14-dekabr',
     intro:
       '«HANGUK» MCHJ («biz») Koreyada kunlik va qisqa smenali ishlar uchun «HanPyol» (ishchilar) va «HanPyol 사장님» (ish beruvchilar) ilovalarini yuritadi. Ushbu siyosat ilovalar qaysi ma\'lumotlarni to\'plashi, nima uchun ishlatishi, kim bilan bo\'lishishi va ularni qanday o\'chirish mumkinligini tushuntiradi.',
     sections: [
@@ -23,7 +23,7 @@ const content: Record<'uz' | 'en' | 'ru' | 'ko', Content> = {
         content: `• Telefon raqami — kirish uchun SMS kod yuboriladi
 • Ism, familiya va profil rasmi (ixtiyoriy)
 • Ilova tili
-• Ishchi profili: bilgan tillar, TOPIK darajasi, universitet, tuman, bo'sh vaqtlar, viza turi
+• Ishchi profili: bilgan tillar, TOPIK darajasi, universitet, tuman, bo'sh vaqtlar
 • Taxminiy joylashuv — faqat ruxsat bersangiz, yaqin atrofdagi ishlarni ko'rsatish uchun
 • Arizalar va smenalar: qaysi ishga yozilganingiz, ishga kelish va ketish vaqti, ishonchlilik ko'rsatkichi
 • Ilova ichidagi xabarlar, baholar va shikoyatlar
@@ -41,7 +41,7 @@ Kamera faqat ish joyidagi QR kodni o'qish (kelganini tasdiqlash) va profil rasmi
       },
       {
         title: '3. Kim bilan bo\'lishamiz',
-        content: `• Ish beruvchi: siz ariza bergan yoki taklif olgan korxona ismingiz, rasmingiz, tillaringiz, TOPIK darajangiz, viza turingiz va ishonchlilik ko'rsatkichingizni ko'radi.
+        content: `• Ish beruvchi: siz ariza bergan yoki taklif olgan korxona ismingiz, rasmingiz, tillaringiz, TOPIK darajangiz va ishonchlilik ko'rsatkichingizni ko'radi.
 • Ishchi: ish beruvchining korxona nomi, manzili va smena ma'lumotlarini ko'radi.
 • Xizmat ko'rsatuvchilar: Supabase (ma'lumotlar bazasi va fayllar, serverlar Koreya Respublikasi, Seulda), Twilio (SMS kod yuborish), sun'iy intellekt tarjima xizmatlari — Anthropic, Google Gemini, Groq (chat xabarlari va smena matnlarini boshqa tilga tarjima qilish uchun; tarjima uchun faqat shu matnlar yuboriladi).
 
@@ -72,7 +72,7 @@ O'chirilganda profilingiz, ishchi ma'lumotlaringiz, arizalaringiz, xabarlaringiz
   },
   en: {
     title: 'HanPyol — Privacy Policy',
-    lastUpdated: 'Last updated: 13 November 2026',
+    lastUpdated: 'Last updated: 14 December 2026',
     intro:
       '"HANGUK" LLC ("we") operates the "HanPyol" (workers) and "HanPyol 사장님" (employers) apps for daily and short-shift jobs in Korea. This policy explains what data the apps collect, why we use it, who we share it with and how you can delete it.',
     sections: [
@@ -81,7 +81,7 @@ O'chirilganda profilingiz, ishchi ma'lumotlaringiz, arizalaringiz, xabarlaringiz
         content: `• Phone number — used to send a sign-in code by SMS
 • First name, last name and profile photo (optional)
 • App language
-• Worker profile: languages, TOPIK level, university, district, availability, visa type
+• Worker profile: languages, TOPIK level, university, district, availability
 • Approximate location — only if you allow it, to show jobs near you
 • Applications and shifts: the jobs you apply for, check-in and check-out times, reliability score
 • In-app messages, ratings and reports
@@ -99,7 +99,7 @@ The camera is used only to scan the QR code at the workplace (to confirm arrival
       },
       {
         title: '3. Who we share data with',
-        content: `• Employers: a business you apply to or receive an offer from sees your name, photo, languages, TOPIK level, visa type and reliability score.
+        content: `• Employers: a business you apply to or receive an offer from sees your name, photo, languages, TOPIK level and reliability score.
 • Workers: see the employer's business name, address and shift details.
 • Service providers: Supabase (database and file storage, servers in Seoul, Republic of Korea), Twilio (sending SMS codes), AI translation services — Anthropic, Google Gemini, Groq (to translate chat messages and shift texts into other languages; only those texts are sent for translation).
 
@@ -130,7 +130,7 @@ Deletion removes your profile, worker details, applications, messages, ratings a
   },
   ru: {
     title: 'HanPyol — Политика конфиденциальности',
-    lastUpdated: 'Последнее обновление: 13 ноября 2026 г.',
+    lastUpdated: 'Последнее обновление: 14 декабря 2026 г.',
     intro:
       'ООО «HANGUK» («мы») управляет приложениями «HanPyol» (для работников) и «HanPyol 사장님» (для работодателей) для подработки и коротких смен в Корее. Эта политика объясняет, какие данные собирают приложения, зачем мы их используем, кому передаём и как их удалить.',
     sections: [
@@ -139,7 +139,7 @@ Deletion removes your profile, worker details, applications, messages, ratings a
         content: `• Номер телефона — для отправки кода входа по SMS
 • Имя, фамилия и фото профиля (необязательно)
 • Язык приложения
-• Профиль работника: языки, уровень TOPIK, университет, район, свободное время, тип визы
+• Профиль работника: языки, уровень TOPIK, университет, район, свободное время
 • Приблизительное местоположение — только с вашего разрешения, чтобы показывать работу рядом
 • Заявки и смены: на какую работу вы откликнулись, время прихода и ухода, показатель надёжности
 • Сообщения в приложении, оценки и жалобы
@@ -157,7 +157,7 @@ Deletion removes your profile, worker details, applications, messages, ratings a
       },
       {
         title: '3. Кому мы передаём данные',
-        content: `• Работодателю: компания, в которую вы откликнулись или от которой получили предложение, видит ваше имя, фото, языки, уровень TOPIK, тип визы и показатель надёжности.
+        content: `• Работодателю: компания, в которую вы откликнулись или от которой получили предложение, видит ваше имя, фото, языки, уровень TOPIK и показатель надёжности.
 • Работнику: видны название компании, адрес и данные смены.
 • Поставщикам услуг: Supabase (база данных и файлы, серверы в Сеуле, Республика Корея), Twilio (отправка SMS-кодов), сервисы машинного перевода на основе ИИ — Anthropic, Google Gemini, Groq (для перевода сообщений чата и текстов смен; передаются только эти тексты).
 
@@ -188,7 +188,7 @@ Deletion removes your profile, worker details, applications, messages, ratings a
   },
   ko: {
     title: 'HanPyol — 개인정보 처리방침',
-    lastUpdated: '최종 수정일: 2026년 11월 13일',
+    lastUpdated: '최종 수정일: 2026년 12월 14일',
     intro:
       '"HANGUK" LLC("당사")는 한국의 일일·단기 아르바이트를 위한 "HanPyol"(근로자용) 및 "HanPyol 사장님"(사업주용) 앱을 운영합니다. 본 방침은 앱이 수집하는 정보, 이용 목적, 제공 대상 및 삭제 방법을 설명합니다.',
     sections: [
@@ -197,7 +197,7 @@ Deletion removes your profile, worker details, applications, messages, ratings a
         content: `• 휴대폰 번호 — 로그인 인증번호 SMS 발송
 • 이름, 성 및 프로필 사진(선택)
 • 앱 언어
-• 근로자 프로필: 사용 언어, TOPIK 등급, 대학교, 지역, 근무 가능 시간, 비자 종류
+• 근로자 프로필: 사용 언어, TOPIK 등급, 대학교, 지역, 근무 가능 시간
 • 대략적인 위치 — 허용한 경우에만, 주변 일자리 표시용
 • 지원 및 근무 기록: 지원한 일자리, 출근·퇴근 시간, 신뢰도 점수
 • 앱 내 메시지, 평가 및 신고
@@ -215,7 +215,7 @@ Deletion removes your profile, worker details, applications, messages, ratings a
       },
       {
         title: '3. 정보 제공 대상',
-        content: `• 사업주: 지원하거나 제안을 받은 사업장은 이름, 사진, 사용 언어, TOPIK 등급, 비자 종류, 신뢰도 점수를 볼 수 있습니다.
+        content: `• 사업주: 지원하거나 제안을 받은 사업장은 이름, 사진, 사용 언어, TOPIK 등급, 신뢰도 점수를 볼 수 있습니다.
 • 근로자: 사업장 이름, 주소 및 근무 정보를 볼 수 있습니다.
 • 서비스 제공업체: Supabase(데이터베이스 및 파일 저장, 서버 위치: 대한민국 서울), Twilio(SMS 인증번호 발송), AI 번역 서비스 — Anthropic, Google Gemini, Groq(채팅 메시지와 근무 내용을 다른 언어로 번역하기 위해 해당 텍스트만 전송).
 
