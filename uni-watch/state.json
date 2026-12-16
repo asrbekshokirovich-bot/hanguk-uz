@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-15T23:03:05+00:00",
+ "last_run": "2026-12-16T14:21:02+00:00",
  "seen": {
   "http://enter.konkuk.ac.kr/submenu.do?menuurl=k8b%2fCUaWlntKYwhT%2fh%2bKUA%3d%3d&": [],
   "https://adm-u.postech.ac.kr/": [
@@ -399,6 +399,7 @@
   "https://enter.chsu.ac.kr/": [],
   "https://enter.chugye.ac.kr/": [],
   "https://enter.chungwoon.ac.kr/enter/index.do": [
+   "dbcf50e554ec1e34",
    "c8905d45f1c17236",
    "c16d966b22553df2",
    "6ef4c5a541743466",
@@ -602,6 +603,8 @@
    "4adf98d5b53d3810"
   ],
   "https://ibhak.kau.ac.kr/": [
+   "44136098733b1747",
+   "bbfac8e642813c3c",
    "6663ac514b894746",
    "2201595b4597cf9e",
    "2c41272723eb5e76",
@@ -1046,6 +1049,7 @@
    "8528baa4567486ad"
   ],
   "https://ipsi.hoseo.ac.kr/main.do": [
+   "24566c1c9476163a",
    "7ada498887d74f0a",
    "8d801d0f481ff5b9",
    "bbaa538a927b408d"
@@ -1693,6 +1697,7 @@
   "https://www.pro.ac.kr/": [],
   "https://www.puts.ac.kr/": [],
   "https://www.scnu.ac.kr/iphak/main.do": [
+   "12dcdf0ab35f5e89",
    "f1570caa47503750",
    "23d9d4f05c52fb37",
    "d581de1136f9d059"
