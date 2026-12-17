@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-16T22:41:44+00:00",
+ "last_run": "2026-12-17T09:47:33+00:00",
  "seen": {
   "http://enter.konkuk.ac.kr/submenu.do?menuurl=k8b%2fCUaWlntKYwhT%2fh%2bKUA%3d%3d&": [],
   "https://adm-u.postech.ac.kr/": [
@@ -64,6 +64,8 @@
   ],
   "https://admission.dnue.ac.kr/ipsi/Main.do": [],
   "https://admission.ewha.ac.kr/admission/html/main/main.asp": [
+   "fbb35b21da36a2d2",
+   "89ccea8a6a58739b",
    "0e0e681b77862b21",
    "f152590257b4e575",
    "8d593cf7200919c2",
@@ -419,6 +421,7 @@
    "6116718a00a5e056"
   ],
   "https://enter.duksung.ac.kr/sub/?m_type=JEOEGUK": [
+   "f6aa471034ba5995",
    "631b9a3eb96ceec3",
    "7daafa323e978d33",
    "dd9f15b5b924b382",
@@ -457,7 +460,9 @@
    "9cb45a367aefe301",
    "1371ce38651a0ae3"
   ],
-  "https://entrance.gnue.ac.kr/": [],
+  "https://entrance.gnue.ac.kr/": [
+   "42f82a6a7ebb4599"
+  ],
   "https://entrance.ptu.ac.kr/": [],
   "https://exam.shu.ac.kr/": [
    "4a0b12e9d85f2415",
@@ -1409,6 +1414,8 @@
   ],
   "https://www.ajou.ac.kr/kr/admission/list01.do": [],
   "https://www.bdu.ac.kr/ent/index.do": [
+   "c05f759d2c595026",
+   "5daa90905316c2a0",
    "1f1fe035747d5834",
    "d2916260a9ac1123",
    "6c78567a6933e7a2",
@@ -1568,6 +1575,8 @@
   "https://www.hit.ac.kr/": [],
   "https://www.hj.ac.kr/": [],
   "https://www.hongik.ac.kr/kr/admission/undergraduate-admission.do": [
+   "961c940358a9bb21",
+   "f154b995e82990a5",
    "654c2904754ae0fc",
    "1e514c5cfca81fc1",
    "514c7a4d84c99b4d",
@@ -1652,6 +1661,7 @@
    "04a9c10f68cf6f05"
   ],
   "https://www.kyonggi.ac.kr/international_kgu/contents.do?key=7538": [
+   "c1ec527ab926801f",
    "22b955094340d4fd",
    "4a5fa7347adda40a",
    "1af6753f3d1a62de",
