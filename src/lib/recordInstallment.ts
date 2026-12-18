@@ -13,8 +13,12 @@ export interface InstallmentInput {
   /** YYYY-MM-DD — the date on the receipt. */
   paidOn: string;
   method: string;
+  /** Gateway fee in the currency the money was received in. */
   gatewayFee: number;
+  /** Currency the money was actually received in (may differ from the account's). */
   currency: string;
+  /** So'm for 1 USD — required when `currency` differs from the account's. */
+  exchangeRate?: number | null;
   notes?: string;
   receiptUrls: string[];
   /** Student's tariff, for budgets and the staff bonus once fully paid. */
@@ -27,6 +31,8 @@ export interface InstallmentResult {
   paidAmount: number;
   amount: number;
   completedNow: boolean;
+  /** What was added to the account, in the account's currency. */
+  credited: number;
 }
 
 /**
@@ -47,12 +53,14 @@ export async function recordInstallment(input: InstallmentInput): Promise<Instal
     p_gateway_fee: input.gatewayFee,
     p_notes: input.notes || undefined,
     p_receipt_urls: input.receiptUrls,
+    p_currency: input.currency,
+    p_exchange_rate: input.exchangeRate ?? undefined,
   });
   if (error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
   if (!row) throw new Error("Bo'lak saqlanmadi");
 
-  // Gateway commission as an expense, as the one-shot payment flow does.
+  // Gateway commission as an expense, in the currency it was actually charged.
   if (input.gatewayFee > 0) {
     const label = getPaymentMethodLabel(input.method);
     const { error: expenseError } = await supabase.from('expenses').insert({
@@ -71,14 +79,13 @@ export async function recordInstallment(input: InstallmentInput): Promise<Instal
 
   const completedNow = !row.was_completed && row.is_completed;
   if (completedNow) {
-    const paid = Number(row.new_paid_amount);
-    await allocateOperationalFund(input.paymentId, input.studentId, paid);
-    if (input.plan) {
-      await allocateBudgetsForPayment(input.studentId, input.plan, input.paymentId, input.intakeId ?? null);
-      await createBonusForPayment(input.studentId, input.plan);
-    }
-    await distributeIncomeFromPayment(input.paymentId, paid, input.studentId);
-    window.dispatchEvent(new CustomEvent('operational-fund-updated'));
+    await runPaidInFullFollowUps({
+      paymentId: input.paymentId,
+      studentId: input.studentId,
+      paid: Number(row.new_paid_amount),
+      plan: input.plan,
+      intakeId: input.intakeId,
+    });
   }
 
   return {
@@ -86,7 +93,29 @@ export async function recordInstallment(input: InstallmentInput): Promise<Instal
     paidAmount: Number(row.new_paid_amount),
     amount: Number(row.payment_amount),
     completedNow,
+    credited: Number(row.credited_amount ?? input.amount),
   };
+}
+
+/**
+ * What happens once an account is paid in full: operational fund, budgets,
+ * staff bonus, income distribution. Each step skips itself if it already ran
+ * for this payment, so calling it again is harmless.
+ */
+export async function runPaidInFullFollowUps(args: {
+  paymentId: string;
+  studentId: string;
+  paid: number;
+  plan?: string | null;
+  intakeId?: string | null;
+}): Promise<void> {
+  await allocateOperationalFund(args.paymentId, args.studentId, args.paid);
+  if (args.plan) {
+    await allocateBudgetsForPayment(args.studentId, args.plan, args.paymentId, args.intakeId ?? null);
+    await createBonusForPayment(args.studentId, args.plan);
+  }
+  await distributeIncomeFromPayment(args.paymentId, args.paid, args.studentId);
+  window.dispatchEvent(new CustomEvent('operational-fund-updated'));
 }
 
 /** Attach more receipt images to a transfer that is already recorded. */

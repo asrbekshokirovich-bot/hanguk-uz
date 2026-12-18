@@ -11,8 +11,9 @@ import { useToast } from '@/hooks/use-toast';
 import { useActiveIntake } from '@/contexts/IntakeContext';
 import { MultiReceiptUpload } from '@/components/payments/MultiReceiptUpload';
 import { calculateGatewayFee, PAYMENT_METHODS_WITH_FEES } from '@/lib/paymentUtils';
-import { formatAmount } from '@/hooks/useStudentPlan';
 import { recordInstallment } from '@/lib/recordInstallment';
+import { convertAmount, formatMoney, needsRate, normalizeCurrency, validRate } from '@/lib/paymentCurrency';
+import { ReceivedCurrencyFields } from './ReceivedCurrencyFields';
 
 export interface InstallmentTarget {
   id: string;
@@ -54,8 +55,16 @@ export function AddInstallmentDialog({
   const [fee, setFee] = useState('');
   const [notes, setNotes] = useState('');
   const [receipts, setReceipts] = useState<string[]>([]);
+  // The money can come in the other currency than the account (3M so'm paid
+  // towards a $5,000 NO RISK account). Then the rate of this moment is asked.
+  const [currency, setCurrency] = useState('UZS');
+  const [rate, setRate] = useState('');
+  // Until the operator types an amount, it follows "what is left", restated
+  // in the received currency at the typed rate.
+  const [amountTouched, setAmountTouched] = useState(false);
 
   const left = payment ? Math.max(Number(payment.amount) - Number(payment.paid_amount), 0) : 0;
+  const accountCurrency = normalizeCurrency(payment?.currency);
 
   // A fresh form each time it opens, pre-filled with what is still owed.
   useEffect(() => {
@@ -66,8 +75,18 @@ export function AddInstallmentDialog({
     setFee('');
     setNotes('');
     setReceipts([]);
+    setCurrency(normalizeCurrency(payment.currency));
+    setRate('');
+    setAmountTouched(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, payment?.id]);
+
+  useEffect(() => {
+    if (!open || !payment || amountTouched) return;
+    const inReceived = left > 0 ? convertAmount(left, accountCurrency, currency, rate) : null;
+    setAmount(inReceived !== null && inReceived > 0 ? String(inReceived) : '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, payment?.id, currency, rate, amountTouched]);
 
   useEffect(() => {
     const value = Number(amount) || 0;
@@ -83,6 +102,15 @@ export function AddInstallmentDialog({
       toast({ title: t('common.error'), description: t('payments.installment.amountRequired'), variant: 'destructive' });
       return;
     }
+    const mixed = needsRate(currency, accountCurrency);
+    if (mixed && !validRate(rate)) {
+      toast({
+        title: t('common.error'),
+        description: t('payments.currency.rateRequired', { defaultValue: "Kursni kiriting: 1 USD necha so'm" }),
+        variant: 'destructive',
+      });
+      return;
+    }
     if (!paidOn) {
       toast({ title: t('common.error'), description: t('payments.installment.dateRequired'), variant: 'destructive' });
       return;
@@ -96,7 +124,8 @@ export function AddInstallmentDialog({
         paidOn,
         method,
         gatewayFee: Number(fee) || 0,
-        currency: payment.currency,
+        currency,
+        exchangeRate: mixed ? validRate(rate) : null,
         notes,
         receiptUrls: receipts,
         plan: studentPlan,
@@ -107,7 +136,7 @@ export function AddInstallmentDialog({
         description: result.completedNow
           ? t('payments.installment.savedCompleted')
           : t('payments.installment.saved', {
-              left: formatAmount(Math.max(result.amount - result.paidAmount, 0), payment.currency),
+              left: formatMoney(Math.max(result.amount - result.paidAmount, 0), payment.currency),
             }),
       });
       onOpenChange(false);
@@ -129,16 +158,26 @@ export function AddInstallmentDialog({
         <form onSubmit={handleSubmit} className="flex-1 space-y-4 overflow-y-auto pr-1">
           <div className="rounded-lg bg-muted p-3 text-sm">
             {t('payments.balanceLine', {
-              total: formatAmount(Number(payment.amount), payment.currency),
-              paid: formatAmount(Number(payment.paid_amount), payment.currency),
-              left: formatAmount(left, payment.currency),
+              total: formatMoney(Number(payment.amount), payment.currency),
+              paid: formatMoney(Number(payment.paid_amount), payment.currency),
+              left: formatMoney(left, payment.currency),
             })}
           </div>
+
+          <ReceivedCurrencyFields
+            idPrefix="installment"
+            accountCurrency={accountCurrency}
+            currency={currency}
+            onCurrencyChange={setCurrency}
+            rate={rate}
+            onRateChange={setRate}
+            amount={Number(amount) || 0}
+          />
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label htmlFor="installment-amount">
-                {t('payments.installment.amount')} ({payment.currency})
+                {t('payments.installment.amount')} ({currency})
               </Label>
               <Input
                 id="installment-amount"
@@ -147,7 +186,10 @@ export function AddInstallmentDialog({
                 min="0"
                 step="any"
                 value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                onChange={(e) => {
+                  setAmountTouched(true);
+                  setAmount(e.target.value);
+                }}
                 required
               />
             </div>
@@ -175,7 +217,9 @@ export function AddInstallmentDialog({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="installment-fee">{t('payments.installment.fee')}</Label>
+              <Label htmlFor="installment-fee">
+                {t('payments.installment.fee')} ({currency})
+              </Label>
               <Input
                 id="installment-fee"
                 type="number"

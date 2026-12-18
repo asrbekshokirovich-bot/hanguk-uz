@@ -27,7 +27,8 @@ import { DateField } from '@/components/ui/date-field';
 import { cn } from '@/lib/utils';
 import { useActiveIntake } from '@/contexts/IntakeContext';
 import { ContractUpload } from './ContractUpload';
-import { getPlanByValue, calculateFirstPaymentDueDate, PLAN_SERVICES, planAllowsInstallment } from '@/hooks/useStudentPlan';
+import { getPlanByValue, calculateFirstPaymentDueDate, PLAN_SERVICES, planAllowsInstallment, normalizePlanName } from '@/hooks/useStudentPlan';
+import { CONTRACT_PAYMENT_TYPES } from '@/lib/planChange';
 
 type StudentProfile = Tables<'profiles'>;
 
@@ -36,6 +37,12 @@ interface EditStudentDialogProps {
   onOpenChange: (open: boolean) => void;
   student: StudentProfile | null;
   onSuccess: () => void;
+  /**
+   * The tariff (or its 1-/2-payment mode) was changed while the student
+   * already has bills: the caller opens ChangePlanDialog so the bills are
+   * rebuilt and the paid money moves, instead of only relabelling the plan.
+   */
+  onPlanChangeRequested?: (plan: string, mode: string) => void;
 }
 
 interface PhoneEntry {
@@ -148,7 +155,7 @@ function AutoBadge({ source }: { source: string | null | undefined }) {
   );
 }
 
-export function EditStudentDialog({ open, onOpenChange, student, onSuccess }: EditStudentDialogProps) {
+export function EditStudentDialog({ open, onOpenChange, student, onSuccess, onPlanChangeRequested }: EditStudentDialogProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
   const { activeIntakeId } = useActiveIntake();
@@ -265,6 +272,27 @@ export function EditStudentDialog({ open, onOpenChange, student, onSuccess }: Ed
     setLoading(true);
 
     try {
+      // Changing the tariff of a student who already has bills goes through
+      // the tariff-change dialog (bills rebuilt, money moved). Save the rest
+      // here and leave payment_plan / payment_mode to that dialog.
+      const newPlan = normalizePlanName(formData.paymentPlan);
+      const newMode = formData.paymentMode || 'one_time';
+      const planChanged =
+        !!newPlan &&
+        (newPlan !== normalizePlanName(student.payment_plan) || newMode !== (student.payment_mode || 'one_time'));
+      let deferPlanChange = false;
+      if (planChanged && onPlanChangeRequested) {
+        let billsQuery = supabase
+          .from('payments')
+          .select('id')
+          .eq('student_id', student.user_id)
+          .in('payment_type', CONTRACT_PAYMENT_TYPES)
+          .neq('status', 'refunded');
+        if (activeIntakeId) billsQuery = billsQuery.eq('intake_id', activeIntakeId);
+        const { data: bills } = await billsQuery.limit(1);
+        deferPlanChange = !!bills && bills.length > 0;
+      }
+
       const primary = filledPhones.find((p) => p.is_primary) ?? filledPhones[0];
       const secondary = filledPhones.find((p) => !p.is_primary);
 
@@ -280,8 +308,9 @@ export function EditStudentDialog({ open, onOpenChange, student, onSuccess }: Ed
           birth_date_source: 'manual',
           city: formData.city || null,
           region_source: 'manual',
-          payment_plan: formData.paymentPlan || null,
-          payment_mode: formData.paymentMode || 'one_time',
+          ...(deferPlanChange
+            ? {}
+            : { payment_plan: formData.paymentPlan || null, payment_mode: formData.paymentMode || 'one_time' }),
           contract_date: formData.contractDate || null,
           contract_url: formData.contractUrl || null,
           language_track: formData.languageTrack || null,
@@ -386,6 +415,7 @@ export function EditStudentDialog({ open, onOpenChange, student, onSuccess }: Ed
       toast({ title: t('common.success'), description: t('crmMsg.studentUpdated', { defaultValue: 'Student updated successfully' }) });
       onOpenChange(false);
       onSuccess();
+      if (deferPlanChange) onPlanChangeRequested?.(newPlan, newMode);
     } catch (error) {
       toast({ title: t('common.error'), description: (error instanceof Error ? error.message : '') || 'Failed to update student', variant: 'destructive' });
     } finally {

@@ -156,3 +156,41 @@ export function receiptsOf(tx: { receipt_url?: string | null; receipt_urls?: str
   if (tx.receipt_url && !urls.includes(tx.receipt_url)) urls.unshift(tx.receipt_url);
   return urls.filter(Boolean);
 }
+
+export interface CurrencyTotals {
+  currency: string;
+  /** Paid on accounts that were not refunded. */
+  paid: number;
+  fees: number;
+  net: number;
+  /** Still owed on pending / partial / overdue accounts. */
+  pending: number;
+  refunded: number;
+}
+
+/**
+ * A student's payment totals, one row per currency (UZS first). The payments
+ * tab used to add dollars to so'm and print the sum as "UZS"; a student who
+ * paid 3,000,000 so'm and $500 showed 3,000,500 UZS.
+ */
+export function totalsByCurrency(
+  payments: (BalancePayment & { transactions?: { gateway_fee?: number | string | null }[] | null })[],
+): CurrencyTotals[] {
+  const rows = new Map<string, CurrencyTotals>();
+  for (const p of payments) {
+    const currency = (p.currency || 'UZS').toUpperCase();
+    const row = rows.get(currency) ?? { currency, paid: 0, fees: 0, net: 0, pending: 0, refunded: 0 };
+    if (p.status === 'refunded') {
+      row.refunded += num(p.paid_amount);
+    } else {
+      const fees = (p.transactions ?? []).reduce((s, tx) => s + num(tx.gateway_fee), 0);
+      row.paid += num(p.paid_amount);
+      row.fees += fees;
+      row.pending += Math.max(num(p.amount) - num(p.paid_amount), 0);
+    }
+    rows.set(currency, row);
+  }
+  return [...rows.values()]
+    .map((r) => ({ ...r, net: r.paid - r.fees }))
+    .sort((a, b) => (a.currency === 'UZS' ? -1 : b.currency === 'UZS' ? 1 : a.currency.localeCompare(b.currency)));
+}
